@@ -15,6 +15,7 @@ O campo `Nome do produto` não será digitado separadamente. A identificação e
 - `Medida`: campo numérico opcional. O sistema exibirá automaticamente a unidade `mm`.
 - `Cor`: selecionada a partir das opções administradas no sistema.
 - `Acabamento`: selecionado a partir das opções administradas no sistema.
+- `Unidade`: selecionada a partir das opções administradas, como Unitário, Kit, Par e Caixa. Deve representar a unidade de comercialização do produto.
 - `Código do produto`, `NCM`, preço, estoque, imagens e documentos: campos operacionais do produto.
 
 Força e medida devem ser armazenadas como números, sem as unidades. Por exemplo, `80` será exibido como `80N` e `450` como `450mm`.
@@ -38,6 +39,7 @@ O sistema deverá ter uma página de administração das opções utilizadas nos
 - Subcategorias vinculadas a cada categoria
 - Cores
 - Acabamentos
+- Unidades de comercialização (por exemplo, Unitário, Kit, Par e Caixa)
 - Tipos de aplicação, quando necessário
 - Outras opções que posteriormente deixarem de ser texto livre e passarem a usar seleção
 
@@ -58,3 +60,7 @@ Opções inativadas não devem aparecer em novos cadastros, mas precisam continu
 - O cadastro de uma nova opção deve ficar restrito a usuários autorizados.
 - A página de administração deve evitar exclusão física quando a opção já estiver sendo usada por produtos.
 - O banco de dados deve guardar os identificadores das opções, e não apenas os textos exibidos.
+
+## Importação de produtos
+
+O futuro botão de importação deverá aceitar uma coluna `unidade` no CSV e associá-la a uma opção de unidade cadastrada. Na prévia da importação, o sistema deve apontar unidades vazias ou não reconhecidas para revisão, sem assumir uma unidade automaticamente. Quantidades por embalagem, quando informadas, devem ser preservadas na descrição até existir um campo próprio.
