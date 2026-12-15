@@ -159,3 +159,17 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 - `src/RequestAccess.jsx`: somente CPF fica visível no início; CPF livre revela os demais campos em ordem CPF, nome completo e tipo de acesso. CPF encontrado em `access_requests` exibe `CPF já cadastrado, contate o administrador`.
 - Erros/respostas inválidas da verificação mantêm os dados ocultos e não mostram mensagem ao usuário; o detalhe vai ao console. Alterar CPF limpa os dados anteriores e exige nova consulta.
 - O bloqueio de duplicidade consulta `access_requests`; o schema de `clients` não foi confirmado, portanto validar se também precisa impedir CPFs já existentes nessa tabela. Versão `1.0.7`; build concluído.
+
+## Níveis de acesso - proposta inicial (15/12/2026)
+
+| Nível | Papel | Alcance inicial |
+|---:|---|---|
+| 0 | Superuser | Controle total do sistema; reservado ao proprietário/titular técnico. |
+| 10 | Administrador | Administração geral do ERP, sem poder conceder nível 0. |
+| 30 | Revendedor | Operações e dados permitidos ao revendedor. |
+| 50 | Cliente | Acesso restrito aos próprios dados e operações de cliente. |
+
+- Número menor representa maior autoridade. Os níveis 11-19 ficam disponíveis para papéis administrativos especializados, como permissões limitadas por módulo; 31-39 e 51-59 podem ser usados para especializações de revendedor e cliente. As faixas 1-9, 20-29 e 40-49 ficam reservadas.
+- Um subnível (por exemplo 11 ou 12) não herda automaticamente todas as permissões do nível 10. Cada papel deve ter uma lista explícita de permissões. Não autorizar somente comparando `nivel <= X`; a API/RLS deve conferir o papel e as permissões do usuário no banco.
+- Guardar o papel em perfil/tabela protegida, nunca em campo que o usuário possa alterar no navegador. A criação/elevação de acesso precisa ocorrer por fluxo confiável; nenhum usuário pode conceder a si próprio o nível 0.
+- Esta hierarquia está registrada como proposta inicial; ainda não existe migração, tabela de papéis nem checagem de permissões implementada no projeto.
