@@ -118,5 +118,6 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 
 ## Histórico das atualizações deste guia
 
+- 15/12/2026: ajustado o layout em `src/styles.css` para reservar espaço ao rodapé dentro da altura da tela; versão atualizada para `1.0.1`. O conteúdo comprido continua acessível por rolagem. Build verificado; verificação visual em navegador pendente.
 - 15/12/2026: criado rodapé compartilhado em `src/main.jsx` e `src/styles.css`, com copyright DreamRocket Tech e versão inicial `1.0.0` centralizada em `package.json`; regra de incremento documentada. `npm run build` concluído; verificação visual das páginas pendente.
 - 15/12/2026: criação inicial; consolidada visão funcional, regras aprovadas de acesso por CPF, componentes adicionados e pendências de integração/segurança.
