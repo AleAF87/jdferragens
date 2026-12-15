@@ -144,3 +144,8 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 - No cadastro de acesso, CPF passou a aparecer antes do nome completo.
 - Adicionados favicons SVG e ICO JD e metadados básicos do documento para remover a solicitação de favicon inexistente.
 - A consulta OPTIONS ao projeto Supabase respondeu 404 `NOT_FOUND`; a Edge Function não está implantada. Deploy remoto continua pendente por ausência de CLI e sessão/credencial Supabase neste ambiente.
+
+## Indicador de consulta do CPF e diagnóstico (15/12/2026)
+- A consulta no blur do CPF agora ativa o overlay desfocado com a mensagem `Buscando CPF...`; a busca de CEP continua exibindo `Buscando CEP...`.
+- Teste remoto somente leitura com CPF fictício confirmou HTTP 500 e a resposta da função `Não foi possível verificar o CPF agora.`, emitida quando o SELECT em `access_requests` retorna erro. Isso aponta para tabela/coluna ou migração ausente/incompatível; verificar no Supabase antes de considerar a consulta resolvida.
+- `supabase/.temp/` foi adicionado ao `.gitignore` para não versionar metadados locais do CLI. Versão `1.0.6`; build passa.

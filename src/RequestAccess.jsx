@@ -46,15 +46,16 @@ function Address({title, value, onChange, setLoading}) {
 }
 export default function RequestAccess() {
   const [form,setForm]=useState({tipo:'cliente',empresa:false, pessoal:{}, enderecoEmpresa:{}});
-  const [loading,setLoading]=useState(false), [message,setMessage]=useState('');
+  const [loading,setLoading]=useState(false), [cpfLoading,setCpfLoading]=useState(false), [message,setMessage]=useState('');
   const set=(key,val)=>setForm(f=>({...f,[key]:val}));
   const company=form.tipo==='revendedor' || (form.tipo==='cliente' && form.empresa);
+  const checkCpf=async()=>{if(form.cpf?.length!==11||!supabaseReady||!supabase)return;setCpfLoading(true);setMessage('');try{const {data,error}=await supabase.functions.invoke('access-gateway',{body:{action:'check-cpf',cpf:form.cpf}});if(error)setMessage('N\u00e3o foi poss\u00edvel verificar este CPF agora. Tente novamente.');else if(!data?.available)setMessage(data?.message||'Este CPF j\u00e1 possui uma solicita\u00e7\u00e3o.');else setMessage('CPF dispon\u00edvel para solicita\u00e7\u00e3o.');}catch{setMessage('N\u00e3o foi poss\u00edvel conectar ao servi\u00e7o de acesso. Verifique a configura\u00e7\u00e3o do Supabase.');}finally{setCpfLoading(false);}};
   return <main className="access-page"><section className="access-card">
     <Link to="/login">← Voltar ao login</Link><h1>Solicitar acesso</h1><p>Sua solicitação será analisada antes da liberação do acesso.</p>
     <form onSubmit={async e=>{e.preventDefault();setMessage('');if(!supabaseReady||!supabase){setMessage('O serviço de acesso está indisponível. Tente novamente mais tarde.');return;}if(form.senha!==form.confirmacao){setMessage('As senhas não coincidem.');return;}try{const {data,error}=await supabase.functions.invoke('access-gateway',{body:{action:'submit',data:{...form,privacidadeAceita:true}}});if(error||data?.error){setMessage(data?.error||'Não foi possível enviar a solicitação. Tente novamente.');return;}setMessage(data.message||'Solicitação enviada.');}catch{setMessage('Não foi possível conectar ao serviço de acesso. Verifique a configuração do Supabase e tente novamente.');}}}>
       <fieldset><legend>Dados pessoais</legend><div className="access-grid">
         <label>Tipo de acesso <select value={form.tipo} onChange={e=>set('tipo',e.target.value)}><option value="cliente">Cliente</option><option value="revendedor">Revendedor</option><option value="administrativo">Equipe administrativa</option></select></label>
-        <label>CPF <input required inputMode="numeric" pattern="[0-9]{11}" maxLength={11} value={form.cpf||''} onChange={e=>set('cpf',digits(e.target.value).slice(0,11))} onBlur={async()=>{if(form.cpf?.length===11&&supabaseReady){try{const {data,error}=await supabase.functions.invoke('access-gateway',{body:{action:'check-cpf',cpf:form.cpf}});if(error)setMessage('Não foi possível verificar este CPF agora. Tente novamente.');else if(!data.available)setMessage(data.message);else setMessage('CPF disponível para solicitação.');}catch{setMessage('Não foi possível conectar ao serviço de acesso. Verifique a configuração do Supabase.');}}}}/></label>
+        <label>CPF <input required inputMode="numeric" pattern="[0-9]{11}" maxLength={11} value={form.cpf||''} onChange={e=>set('cpf',digits(e.target.value).slice(0,11))} onBlur={checkCpf}/></label>
         <label>Nome completo <input required autoComplete="name" value={form.nome||''} onChange={e=>set('nome',e.target.value)}/></label>
         <label>Data de nascimento <input required type="date" max={new Date().toLocaleDateString('en-CA')} value={form.nascimento||''} onChange={e=>set('nascimento',e.target.value)}/></label>
         <label>E-mail <input required type="email" autoComplete="email" value={form.email||''} onChange={e=>set('email',e.target.value)}/></label>
@@ -71,5 +72,5 @@ export default function RequestAccess() {
       <label className="access-check"><input type="checkbox" required/> Li e aceito a política de privacidade (versão v1).</label>
       <p>A política de privacidade será disponibilizada antes da abertura dos cadastros.</p>
       {message && <p role="alert">{message}</p>}<button className="primary">Solicitar acesso</button>
-    </form></section>{loading && <div className="access-overlay" role="status" aria-live="polite"><div className="access-spinner"/><strong>Buscando CEP...</strong></div>}</main>;
+    </form></section>{(loading||cpfLoading) && <div className="access-overlay" role="status" aria-live="polite"><div className="access-spinner"/><strong>{cpfLoading?'Buscando CPF...':'Buscando CEP...'}</strong></div>}</main>;
 }
