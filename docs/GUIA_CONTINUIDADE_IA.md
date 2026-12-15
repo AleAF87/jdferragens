@@ -1,0 +1,114 @@
+# JD Ferragens — Guia de continuidade para IAs
+
+**Última atualização:** 15/12/2026  
+**Repositório:** `AleAF87/jdferragens`  
+**Objetivo:** fonte de continuidade para qualquer IA que edite este sistema, incluindo VS Code Codex.
+
+## Regra obrigatória para toda IA
+
+Antes de alterar o projeto, leia este documento e as especificações relacionadas em `docs/`. Depois de qualquer mudança relevante (código, banco, segurança, arquitetura, regra de negócio ou implantação), atualize este documento no mesmo conjunto de alterações/commit.
+
+A atualização precisa registrar:
+- o que foi alterado e em quais arquivos;
+- decisões novas e regras que não podem ser inferidas pelo código;
+- migrações e configuração manual exigidas;
+- o que foi verificado e o que continua pendente;
+- riscos/limitações conhecidos.
+
+Não marque como implementado algo que só foi planejado, nem diga que migração, deploy, teste ou publicação ocorreu sem evidência. Não sobrescreva alterações locais do usuário. Faça commit e push quando autorizado pela tarefa/workflow; neste projeto, o usuário pediu que as alterações de código sejam sempre publicadas em commits GitHub para que possa vê-las.
+
+## Visão do produto
+
+ERP web da JD Ferragens para Móveis: clientes, fornecedores, produtos, preços/descontos, estoque, compras, orçamento, pedidos/vendas, financeiro, entrega, relatórios, auditoria, controle de acesso e portal de cliente. Especificação funcional de referência: `docs/ESPECIFICACAO_CADASTRO_PRODUTOS_E_ESTOQUE.md`, `docs/ESTRUTURA_CADASTRO_PRODUTOS.md` e arquivo Library mestre `JD_Ferragens_Especificacao_Codex.md` (se disponível no contexto da tarefa).
+
+Prioridades de negócio já aprovadas:
+- margem = (preço - custo) / preço; proteger margem mínima em camada confiável;
+- vendas guardam snapshot de custo/preço/desconto/margem; documentos antigos não mudam com o cadastro atual;
+- estoque físico JD é separado do estoque virtual do cliente;
+- alterações de estoque e eventos críticos geram histórico/auditoria;
+- cadastros históricos são arquivados, não removidos;
+- cliente só acessa seus próprios dados;
+- acesso administrativo só após aprovação por responsável; solicitante nunca se aprova.
+
+## Stack e estado observado
+
+- Front-end: React 18, Vite, React Router, lucide-react.
+- Repositório tem arquivos Firebase legados em `src/lib/firebase.js` e dependência Firebase em `package.json`. A decisão do projeto mudou para Supabase; a migração ainda não deve ser considerada concluída apenas por haver valores Supabase em `.env.example`.
+- Backend desejado: Supabase PostgreSQL, Supabase Auth, RLS e Edge Functions.
+- Arquivos: Cloudinary; manter segredo só em função/servidor.
+- Endereços: ViaCEP para busca de CEP; API IBGE para estados/municípios.
+- Estado inicial tem telas de Dashboard, Cadastro e Estoque; dados de produto/estoque ainda são mocks em memória.
+
+## Autenticação e solicitação de acesso — decisão aprovada
+
+- Login por CPF + senha. Supabase Auth autentica por e-mail/senha; função segura resolve CPF para e-mail internamente. Não mostrar e-mail derivado do CPF ao cliente.
+- Cadastro público é uma solicitação pendente. Não permitir autoatribuição ou autopromoção a administrador.
+- Administrador: dados pessoais básicos. Perfil de administrador é atribuído por pessoa autorizada na aprovação.
+- Revendedor: dados pessoais + CNPJ, razão social e endereço da empresa.
+- Cliente: dados pessoais; empresa é opcional. Se marcar que possui empresa, CNPJ, razão social e endereço da empresa são obrigatórios.
+- Campos pessoais obrigatórios: nome completo, CPF, nascimento, e-mail, telefone, endereço (CEP, logradouro, número ou “Sem número”, bairro, estado e cidade), senha, confirmação e aceite da política.
+- Complemento e nome fantasia são opcionais.
+- CPF é armazenado normalizado, só 11 dígitos, com unicidade.
+- CNPJ só dígitos, 14, quando aplicável.
+- Cidades devem ser filtradas por estado; CEP preenche logradouro/bairro/UF/cidade e foca número.
+- Durante consulta do CEP: overlay com fundo desfocado, spinner e texto “Buscando CEP...”.
+- Solicitações exibem estado: pendente/aprovada/recusada. Mensagens de consulta CPF não devem revelar e-mail.
+- MFA TOTP (Google Authenticator) está planejado para fase posterior, não ativo agora.
+
+## Arquivos e implementação parcial conhecidos
+
+No GitHub, commits recentes desta conversa adicionaram:
+- `src/RequestAccess.jsx`: formulário; chamadas pretendidas para Edge Function `access-gateway`.
+- `src/request-access.css`: layout e overlay de CEP.
+- `src/main.jsx`: rota `/solicitar-acesso` e ligação “Solicitar acesso” abaixo de “Acessar painel”.
+- `src/supabase.js`: configuração do cliente Supabase (verificar existência/commit atual antes de editar).
+- `supabase/functions/access-gateway/index.ts`: operações `check-cpf`, `submit`, `login`.
+- `supabase/migrations/202612150001_access_requests.sql` e `202612150002_access_request_fields.sql`.
+- `.env.example`: variáveis Supabase e Cloudinary.
+
+**Importante: implementação não foi validada como ponta a ponta.** O workspace local pode estar atrás do GitHub (há diferenças observadas entre checkout local e commits remotos). Antes de editar, sincronize/inspecione GitHub e working tree; não faça reset destrutivo. Revise nomes e schemas exatos das tabelas existentes, migrações sequenciais e compatibilidade das Edge Functions.
+
+## Pendências críticas antes de disponibilizar cadastro/login
+
+1. Conferir tabela `access_requests` real no Supabase e integrar as migrações de forma segura/idempotente. SQL existente pode não cobrir colunas e constraints de projeto existente; validar antes de executar.
+2. Revisar Edge Function: validar CPF (incluindo dígitos verificadores, não só comprimento), CNPJ, idade/data, endereço, telefone, confirmação de política e campos da empresa; evitar criação de usuário Auth antes de validações que podem falhar; rollback e erros coerentes.
+3. A consulta `check-cpf` e `submit` não podem permitir enumeração em massa. Adicionar rate limit/CAPTCHA quando abrir publicamente. Não retornar dados pessoais; mensagens devem ser genéricas e não enumeráveis.
+4. Definir forma de verificação do e-mail. Usuário pendente não acessa. A aprovação deve ser feita por endpoint admin autenticado, checando role em tabela/protegido por RLS; nunca confiar em campo enviado pelo navegador.
+5. Implementar administração de solicitações (listar pendentes, ver detalhe, aprovar/recusar). Na aprovação, criar/vincular `profiles`, atribuir role segura, e marcar status com trilha de auditoria.
+6. Finalizar login: chamar função segura, aceitar sessão Supabase Auth, persistir sessão via SDK, proteger rotas validando sessão/usuário/permissões. Remover Firebase legada só após confirmar não haver outros usos.
+7. Corrigir recuperação de senha (“Esqueci minha senha”) para fluxo seguro baseado em e-mail e política aprovada, sem revelar endereço.
+8. Configurar Supabase secrets para Edge Function: `SUPABASE_URL`, `SUPABASE_ANON_KEY` (ou publishable equivalente aceito) e `SUPABASE_SERVICE_ROLE_KEY` no runtime; nunca colocar service role no Vite. Conferir secret names da plataforma.
+9. Configurar ambiente de build/deploy com `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_CLOUDINARY_CLOUD_NAME`; `.env.local` não é versionado. O usuário informou o Project URL, a chave publishable e o cloud name no chat; consultar contexto atual, não copiar segredos para Git.
+10. Confirmar hospedagem/roteamento SPA para refresh em `/solicitar-acesso`; criar fallback apropriado na plataforma (ex. Netlify `_redirects` ou configuração equivalente) e validar build/deploy.
+11. Publicar (deploy) migrations e função no projeto Supabase pelo fluxo escolhido; a chave publishable não autoriza operações administrativas. Registrar exatamente comandos e ações manuais não executadas.
+12. Não prometer produção até testar cadastro duplicado, CPF inválido, CNPJ opcional/obrigatório por tipo, CEP, confirmação, RLS, aprovação, login e acesso isolado.
+
+## Variáveis e segredos
+
+Arquivo local de ambiente: `.env.local` na raiz junto do `package.json`. Modelo versionado: `.env.example`. Garantir `.gitignore` ignora `.env*, *.local` conforme padrão Vite.
+
+Permitidas no browser:
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+- `VITE_CLOUDINARY_CLOUD_NAME`
+
+Somente função/servidor:
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `CLOUDINARY_API_SECRET`
+- quaisquer credenciais administrativas/SMTP.
+
+Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas são configuração do app, mas RLS correta continua obrigatória.
+
+## Fluxo de trabalho para próxima IA
+
+1. Leia este documento e os docs específicos do módulo.
+2. Consulte branch e commits atuais do GitHub; compare com o checkout local e preserve alterações existentes.
+3. Faça a alteração completa dentro do escopo; não deixe botão/função fingindo sucesso.
+4. Atualize este documento junto com a implementação.
+5. Rode build/lint ou verificação proporcional à mudança; informe o resultado verdadeiro.
+6. Faça commit e push conforme a autorização do usuário, e informe SHA/link.
+7. Liste claramente qualquer tarefa manual restante no Supabase/deploy.
+
+## Histórico das atualizações deste guia
+
+- 15/12/2026: criação inicial; consolidada visão funcional, regras aprovadas de acesso por CPF, componentes adicionados e pendências de integração/segurança.
