@@ -87,7 +87,7 @@ No GitHub, commits recentes desta conversa adicionaram:
 10. Confirmar hospedagem/roteamento SPA para refresh em `/solicitar-acesso`; criar fallback apropriado na plataforma (ex. Netlify `_redirects` ou configuração equivalente) e validar build/deploy.
 11. Publicar (deploy) migrations e função no projeto Supabase pelo fluxo escolhido; a chave publishable não autoriza operações administrativas. Registrar exatamente comandos e ações manuais não executadas.
 12. Não prometer produção até testar cadastro duplicado, CPF inválido, CNPJ opcional/obrigatório por tipo, CEP, confirmação, RLS, aprovação, login e acesso isolado.
-13. Após corrigir CORS em `supabase/functions/access-gateway/index.ts`, publicar a Edge Function no projeto Supabase e verificar o preflight OPTIONS e as chamadas `check-cpf`, `submit` e `login` a partir de `http://localhost:8082` e da origem final. Código local não altera automaticamente a função já hospedada.
+13. A Edge Function `access-gateway` ainda precisa ser publicada no projeto Supabase. Preflight OPTIONS consultado em 15/12/2026 respondeu HTTP 404 `NOT_FOUND`, confirmando que a função não está implantada nesse projeto; CORS no código local não cria o endpoint remoto. Publicar com `supabase functions deploy access-gateway --project-ref ayjxodcdokgfxhybauad` depois de autenticar o Supabase CLI e verificar OPTIONS e chamadas `check-cpf`, `submit` e `login` a partir de `http://localhost:8082` e da origem final.
 
 ## Formulário de solicitação de acesso
 
@@ -139,3 +139,8 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 - Criado `supabase/config.toml` com `verify_jwt = false` para `access-gateway`, permitindo que o preflight OPTIONS chegue ao handler. Isso torna o endpoint invocável publicamente; rate limit/CAPTCHA e prevenção de enumeração continuam necessários antes do uso em produção.
 - Incluídos cabeçalhos de rastreamento na lista CORS da função.
 - O deploy ainda é necessário. Este ambiente não tem Supabase CLI nem token de deploy, e a conexão de saída ao endpoint do projeto não estava disponível; o comportamento remoto não foi verificado.
+
+## Atualização de login, favicon e verificação do endpoint (15/12/2026)
+- No cadastro de acesso, CPF passou a aparecer antes do nome completo.
+- Adicionados favicons SVG e ICO JD e metadados básicos do documento para remover a solicitação de favicon inexistente.
+- A consulta OPTIONS ao projeto Supabase respondeu 404 `NOT_FOUND`; a Edge Function não está implantada. Deploy remoto continua pendente por ausência de CLI e sessão/credencial Supabase neste ambiente.
