@@ -87,7 +87,7 @@ No GitHub, commits recentes desta conversa adicionaram:
 10. Confirmar hospedagem/roteamento SPA para refresh em `/solicitar-acesso`; criar fallback apropriado na plataforma (ex. Netlify `_redirects` ou configuração equivalente) e validar build/deploy.
 11. Publicar (deploy) migrations e função no projeto Supabase pelo fluxo escolhido; a chave publishable não autoriza operações administrativas. Registrar exatamente comandos e ações manuais não executadas.
 12. Não prometer produção até testar cadastro duplicado, CPF inválido, CNPJ opcional/obrigatório por tipo, CEP, confirmação, RLS, aprovação, login e acesso isolado.
-13. A Edge Function `access-gateway` ainda precisa ser publicada no projeto Supabase. Preflight OPTIONS consultado em 15/12/2026 respondeu HTTP 404 `NOT_FOUND`, confirmando que a função não está implantada nesse projeto; CORS no código local não cria o endpoint remoto. Publicar com `supabase functions deploy access-gateway --project-ref ayjxodcdokgfxhybauad` depois de autenticar o Supabase CLI e verificar OPTIONS e chamadas `check-cpf`, `submit` e `login` a partir de `http://localhost:8082` e da origem final.
+13. Em 15/12/2026, o usuário implantou `access-gateway` pelo Supabase CLI; o endpoint passou a receber POSTs. O preflight retornou 404 antes do deploy. Confirmar OPTIONS e os fluxos completos após qualquer mudança. As migrações foram executadas pelo usuário após a tabela ausente ser identificada; validar o estado real antes de novas alterações.
 
 ## Formulário de solicitação de acesso
 
@@ -149,3 +149,13 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 - A consulta no blur do CPF agora ativa o overlay desfocado com a mensagem `Buscando CPF...`; a busca de CEP continua exibindo `Buscando CEP...`.
 - Teste remoto somente leitura com CPF fictício confirmou HTTP 500 e a resposta da função `Não foi possível verificar o CPF agora.`, emitida quando o SELECT em `access_requests` retorna erro. Isso aponta para tabela/coluna ou migração ausente/incompatível; verificar no Supabase antes de considerar a consulta resolvida.
 - `supabase/.temp/` foi adicionado ao `.gitignore` para não versionar metadados locais do CLI. Versão `1.0.6`; build passa.
+
+## Controle de acesso por CPF no cadastro (15/12/2026)
+- O formulário de solicitação inicia exibindo somente CPF. Após consulta `check-cpf`, CPF livre revela os campos na ordem CPF, nome completo, tipo de acesso e demais dados; CPF existente mostra apenas `CPF já cadastrado, contate o administrador.`.
+- Se a consulta falhar, manter o formulário bloqueado/oculto, não exibir mensagem de erro ao usuário e escrever o erro no console. Alterar o CPF reinicia a verificação.
+- Versão `1.0.7`; validar com build antes da publicação.
+
+## Liberação condicional do cadastro por CPF (15/12/2026)
+- `src/RequestAccess.jsx`: somente CPF fica visível no início; CPF livre revela os demais campos em ordem CPF, nome completo e tipo de acesso. CPF encontrado em `access_requests` exibe `CPF já cadastrado, contate o administrador`.
+- Erros/respostas inválidas da verificação mantêm os dados ocultos e não mostram mensagem ao usuário; o detalhe vai ao console. Alterar CPF limpa os dados anteriores e exige nova consulta.
+- O bloqueio de duplicidade consulta `access_requests`; o schema de `clients` não foi confirmado, portanto validar se também precisa impedir CPFs já existentes nessa tabela. Versão `1.0.7`; build concluído.
