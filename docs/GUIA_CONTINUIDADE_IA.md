@@ -99,6 +99,13 @@ Somente função/servidor:
 
 Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas são configuração do app, mas RLS correta continua obrigatória.
 
+## Rodapé e versão
+
+- Todas as páginas devem exibir o rodapé compartilhado com `©`, ano corrente, `DreamRocket Tech`, `Todos os direitos reservados` e a versão do sistema.
+- A versão inicial é `1.0.0` e sua fonte oficial é o campo `version` do `package.json`; o rodapé lê esse valor diretamente.
+- A cada conjunto de alterações de código, incremente somente o terceiro componente numérico uma vez (por exemplo, `1.0.0` → `1.0.1` → `1.0.2`; após `1.0.9`, usar `1.0.10`). Mantenha `package-lock.json` sincronizado. Alterações exclusivamente documentais não exigem incremento.
+- Novas rotas devem permanecer dentro do layout compartilhado para exibir o mesmo rodapé.
+
 ## Fluxo de trabalho para próxima IA
 
 1. Leia este documento e os docs específicos do módulo.
@@ -111,4 +118,5 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 
 ## Histórico das atualizações deste guia
 
+- 15/12/2026: criado rodapé compartilhado em `src/main.jsx` e `src/styles.css`, com copyright DreamRocket Tech e versão inicial `1.0.0` centralizada em `package.json`; regra de incremento documentada. `npm run build` concluído; verificação visual das páginas pendente.
 - 15/12/2026: criação inicial; consolidada visão funcional, regras aprovadas de acesso por CPF, componentes adicionados e pendências de integração/segurança.
