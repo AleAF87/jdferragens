@@ -1,9 +1,10 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Origin": Deno.env.get("ALLOWED_ORIGIN") ?? "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-api-version",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Max-Age": "86400",
 };
 const respond = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { ...cors, "Content-Type": "application/json" },
@@ -12,7 +13,7 @@ const digits = (v: unknown) => String(v ?? "").replace(/\D/g, "");
 const validEmail = (v: unknown) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v ?? ""));
 
 Deno.serve(async req => {
-  if (req.method === "OPTIONS") return new Response("ok", {headers:cors});
+  if (req.method === "OPTIONS") return new Response(null, {status:204,headers:cors});
   if (req.method !== "POST") return respond({error:"Método não permitido."},405);
 
   const url = Deno.env.get("SUPABASE_URL")!;

@@ -1,9 +1,16 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {Link} from 'react-router-dom';
+import {Eye, EyeOff} from 'lucide-react';
 import './request-access.css';
 import {supabase,supabaseReady} from './supabase';
 
 const digits = value => value.replace(/\D/g, '');
+const formatPhone = value => {
+  const d=digits(value).slice(0,11);
+  if(d.length<=2)return d;
+  const ddd=d.slice(0,2), subscriber=d.slice(2);
+  return `(${ddd}) ${subscriber.length>8?subscriber.slice(0,5)+'-'+subscriber.slice(5):subscriber.length>4?subscriber.slice(0,4)+'-'+subscriber.slice(4):subscriber}`;
+};
 function Address({title, value, onChange, setLoading}) {
   const number = useRef(null);
   const [states, setStates] = useState([]);
@@ -44,14 +51,14 @@ export default function RequestAccess() {
   const company=form.tipo==='revendedor' || (form.tipo==='cliente' && form.empresa);
   return <main className="access-page"><section className="access-card">
     <Link to="/login">← Voltar ao login</Link><h1>Solicitar acesso</h1><p>Sua solicitação será analisada antes da liberação do acesso.</p>
-    <form onSubmit={async e=>{e.preventDefault();setMessage('');if(!supabaseReady){setMessage('Configuração do Supabase ausente.');return;}if(form.senha!==form.confirmacao){setMessage('As senhas não coincidem.');return;}const {data,error}=await supabase.functions.invoke('access-gateway',{body:{action:'submit',data:{...form,privacidadeAceita:true}}});if(error||data?.error){setMessage(data?.error||'Não foi possível enviar a solicitação.');return;}setMessage(data.message||'Solicitação enviada.');}}>
+    <form onSubmit={async e=>{e.preventDefault();setMessage('');if(!supabaseReady||!supabase){setMessage('O serviço de acesso está indisponível. Tente novamente mais tarde.');return;}if(form.senha!==form.confirmacao){setMessage('As senhas não coincidem.');return;}try{const {data,error}=await supabase.functions.invoke('access-gateway',{body:{action:'submit',data:{...form,privacidadeAceita:true}}});if(error||data?.error){setMessage(data?.error||'Não foi possível enviar a solicitação. Tente novamente.');return;}setMessage(data.message||'Solicitação enviada.');}catch{setMessage('Não foi possível conectar ao serviço de acesso. Verifique a configuração do Supabase e tente novamente.');}}}>
       <fieldset><legend>Dados pessoais</legend><div className="access-grid">
         <label>Tipo de acesso <select value={form.tipo} onChange={e=>set('tipo',e.target.value)}><option value="cliente">Cliente</option><option value="revendedor">Revendedor</option><option value="administrativo">Equipe administrativa</option></select></label>
         <label>Nome completo <input required autoComplete="name" value={form.nome||''} onChange={e=>set('nome',e.target.value)}/></label>
-        <label>CPF <input required inputMode="numeric" pattern="[0-9]{11}" maxLength={11} value={form.cpf||''} onChange={e=>set('cpf',digits(e.target.value).slice(0,11))} onBlur={async()=>{if(form.cpf?.length===11&&supabaseReady){const {data,error}=await supabase.functions.invoke('access-gateway',{body:{action:'check-cpf',cpf:form.cpf}});if(error)setMessage('Não foi possível verificar este CPF agora.');else if(!data.available)setMessage(data.message);else setMessage('CPF disponível para solicitação.');}}}/></label>
+        <label>CPF <input required inputMode="numeric" pattern="[0-9]{11}" maxLength={11} value={form.cpf||''} onChange={e=>set('cpf',digits(e.target.value).slice(0,11))} onBlur={async()=>{if(form.cpf?.length===11&&supabaseReady){try{const {data,error}=await supabase.functions.invoke('access-gateway',{body:{action:'check-cpf',cpf:form.cpf}});if(error)setMessage('Não foi possível verificar este CPF agora. Tente novamente.');else if(!data.available)setMessage(data.message);else setMessage('CPF disponível para solicitação.');}catch{setMessage('Não foi possível conectar ao serviço de acesso. Verifique a configuração do Supabase.');}}}}/></label>
         <label>Data de nascimento <input required type="date" max={new Date().toLocaleDateString('en-CA')} value={form.nascimento||''} onChange={e=>set('nascimento',e.target.value)}/></label>
         <label>E-mail <input required type="email" autoComplete="email" value={form.email||''} onChange={e=>set('email',e.target.value)}/></label>
-        <label>Celular / WhatsApp <input required type="tel" inputMode="tel" autoComplete="tel" value={form.telefone||''} onChange={e=>set('telefone',e.target.value)}/></label>
+        <label>Celular / WhatsApp <input required type="tel" inputMode="numeric" autoComplete="tel" placeholder="(11) 99999-9999" pattern="\([0-9]{2}\) [0-9]{4,5}-[0-9]{4}" title="Digite um DDD com 2 dígitos e um número com 8 ou 9 dígitos." value={form.telefone||''} onChange={e=>set('telefone',formatPhone(e.target.value))}/></label>
       </div></fieldset>
       <Address title="Endereço pessoal" value={form.pessoal} onChange={v=>set('pessoal',v)} setLoading={setLoading}/>
       {form.tipo==='cliente' && <label className="access-check"><input type="checkbox" checked={form.empresa} onChange={e=>set('empresa',e.target.checked)}/> Possuo empresa</label>}
@@ -60,7 +67,7 @@ export default function RequestAccess() {
         <label>Razão social <input required value={form.razao||''} onChange={e=>set('razao',e.target.value)}/></label>
         <label>Nome fantasia <input value={form.fantasia||''} onChange={e=>set('fantasia',e.target.value)}/></label>
       </div></fieldset><Address title="Endereço da empresa" value={form.enderecoEmpresa} onChange={v=>set('enderecoEmpresa',v)} setLoading={setLoading}/></>}
-      <fieldset><legend>Senha de acesso</legend><div className="access-grid"><label>Senha <input type="password" required minLength={8} autoComplete="new-password" value={form.senha||''} onChange={e=>set('senha',e.target.value)}/></label><label>Confirmar senha <input type="password" required minLength={8} autoComplete="new-password" value={form.confirmacao||''} onChange={e=>set('confirmacao',e.target.value)}/></label></div></fieldset>
+      <fieldset><legend>Senha de acesso</legend><div className="access-grid"><label>Senha <span className="password-field"><input type={form.showPassword?'text':'password'} required minLength={8} autoComplete="new-password" value={form.senha||''} onChange={e=>set('senha',e.target.value)}/><button type="button" className="password-toggle" aria-label={form.showPassword?'Ocultar senha':'Mostrar senha'} onClick={()=>set('showPassword',!form.showPassword)}>{form.showPassword?<EyeOff size={18}/>:<Eye size={18}/>}</button></span></label><label>Confirmar senha <span className="password-field"><input type={form.showConfirmPassword?'text':'password'} required minLength={8} autoComplete="new-password" value={form.confirmacao||''} onChange={e=>set('confirmacao',e.target.value)}/><button type="button" className="password-toggle" aria-label={form.showConfirmPassword?'Ocultar confirmação da senha':'Mostrar confirmação da senha'} onClick={()=>set('showConfirmPassword',!form.showConfirmPassword)}>{form.showConfirmPassword?<EyeOff size={18}/>:<Eye size={18}/>}</button></span></label></div></fieldset>
       <label className="access-check"><input type="checkbox" required/> Li e aceito a política de privacidade (versão v1).</label>
       <p>A política de privacidade será disponibilizada antes da abertura dos cadastros.</p>
       {message && <p role="alert">{message}</p>}<button className="primary">Solicitar acesso</button>

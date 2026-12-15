@@ -17,6 +17,11 @@ A atualização precisa registrar:
 
 Não marque como implementado algo que só foi planejado, nem diga que migração, deploy, teste ou publicação ocorreu sem evidência. Não sobrescreva alterações locais do usuário. Faça commit e push quando autorizado pela tarefa/workflow; neste projeto, o usuário pediu que as alterações de código sejam sempre publicadas em commits GitHub para que possa vê-las.
 
+### Codificação e acentuação
+
+- Preserve os arquivos em UTF-8 ao editar e mantenha acentos e pontuação portuguesa corretamente. Nunca substitua caracteres acentuados por `?`.
+- Após editar textos em português, confira o diff e procure por `?` indevidos antes de concluir.
+
 ## Visão do produto
 
 ERP web da JD Ferragens para Móveis: clientes, fornecedores, produtos, preços/descontos, estoque, compras, orçamento, pedidos/vendas, financeiro, entrega, relatórios, auditoria, controle de acesso e portal de cliente. Especificação funcional de referência: `docs/ESPECIFICACAO_CADASTRO_PRODUTOS_E_ESTOQUE.md`, `docs/ESTRUTURA_CADASTRO_PRODUTOS.md` e arquivo Library mestre `JD_Ferragens_Especificacao_Codex.md` (se disponível no contexto da tarefa).
@@ -82,6 +87,12 @@ No GitHub, commits recentes desta conversa adicionaram:
 10. Confirmar hospedagem/roteamento SPA para refresh em `/solicitar-acesso`; criar fallback apropriado na plataforma (ex. Netlify `_redirects` ou configuração equivalente) e validar build/deploy.
 11. Publicar (deploy) migrations e função no projeto Supabase pelo fluxo escolhido; a chave publishable não autoriza operações administrativas. Registrar exatamente comandos e ações manuais não executadas.
 12. Não prometer produção até testar cadastro duplicado, CPF inválido, CNPJ opcional/obrigatório por tipo, CEP, confirmação, RLS, aprovação, login e acesso isolado.
+13. Após corrigir CORS em `supabase/functions/access-gateway/index.ts`, publicar a Edge Function no projeto Supabase e verificar o preflight OPTIONS e as chamadas `check-cpf`, `submit` e `login` a partir de `http://localhost:8082` e da origem final. Código local não altera automaticamente a função já hospedada.
+
+## Formulário de solicitação de acesso
+
+- Os campos de senha e confirmação devem oferecer controle acessível para mostrar/ocultar cada valor.
+- Celular/WhatsApp deve aceitar DDD de dois dígitos e número de 8 ou 9 dígitos, com máscara brasileira `(DD) XXXX-XXXX` ou `(DD) XXXXX-XXXX`; envie os dígitos normalizados ao backend quando persistir o telefone.
 
 ## Variáveis e segredos
 
@@ -118,6 +129,8 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 
 ## Histórico das atualizações deste guia
 
+- 15/12/2026: adicionados controles de visibilidade de senha, máscara/validação de celular e mensagens de falha de rede em `src/RequestAccess.jsx`; ajustada resposta OPTIONS e cabeçalhos CORS em `supabase/functions/access-gateway/index.ts`; versão `1.0.3`. `npm run build` passou e `git diff --check` passou. O endpoint remoto não pôde ser alcançado deste ambiente; publicar a função e verificar o preflight permanece pendente.
+- 15/12/2026: corrigidos textos de login e estados de autenticação em `src/main.jsx` que haviam sido gravados com `?` no lugar de acentos; documentada a regra de preservar UTF-8 e revisar pontuação/acentos.
 - 15/12/2026: ajustado o layout em `src/styles.css` para reservar espaço ao rodapé dentro da altura da tela; versão atualizada para `1.0.1`. O conteúdo comprido continua acessível por rolagem. Build verificado; verificação visual em navegador pendente.
 - 15/12/2026: criado rodapé compartilhado em `src/main.jsx` e `src/styles.css`, com copyright DreamRocket Tech e versão inicial `1.0.0` centralizada em `package.json`; regra de incremento documentada. `npm run build` concluído; verificação visual das páginas pendente.
 - 15/12/2026: criação inicial; consolidada visão funcional, regras aprovadas de acesso por CPF, componentes adicionados e pendências de integração/segurança.
