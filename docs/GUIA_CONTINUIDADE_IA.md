@@ -172,4 +172,11 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 - Número menor representa maior autoridade. Os níveis 11-19 ficam disponíveis para papéis administrativos especializados, como permissões limitadas por módulo; 31-39 e 51-59 podem ser usados para especializações de revendedor e cliente. As faixas 1-9, 20-29 e 40-49 ficam reservadas.
 - Um subnível (por exemplo 11 ou 12) não herda automaticamente todas as permissões do nível 10. Cada papel deve ter uma lista explícita de permissões. Não autorizar somente comparando `nivel <= X`; a API/RLS deve conferir o papel e as permissões do usuário no banco.
 - Guardar o papel em perfil/tabela protegida, nunca em campo que o usuário possa alterar no navegador. A criação/elevação de acesso precisa ocorrer por fluxo confiável; nenhum usuário pode conceder a si próprio o nível 0.
-- Esta hierarquia está registrada como proposta inicial; ainda não existe migração, tabela de papéis nem checagem de permissões implementada no projeto.
+- Hierarquia aprovada como base inicial. A migração `202612150003_profile_access_levels.sql` adiciona `profiles.access_level`, protege role/level contra autoalteração e mapeia `admin` para 10 e `customer` para 50; `manager` e `employee` ficam sem nível até revisão de permissões. A integração das checagens em todas as rotas e políticas RLS continua pendente.
+
+## Bootstrap inicial do Superuser (15/12/2026)
+- O proprietário informou que sua solicitação administrativa está pendente e forneceu os IDs da solicitação e do Auth user. Não salvar esses IDs pessoais no repositório.
+- Migração `supabase/migrations/202612150003_profile_access_levels.sql` cria `profiles.access_level`, mapeia apenas `admin` (10) e `customer` (50), deixa papéis legados sem mapeamento como NULL e impede `anon`/`authenticated` de alterar `role` ou `access_level`.
+- `supabase/manual/BOOTSTRAP_FIRST_SUPERUSER.sql` é o procedimento transacional manual. Substituir placeholders pelos IDs confirmados; exige uma solicitação pendente do tipo `administrativo`; cria/atualiza perfil `role=admin`, `access_level=0` e aprova somente essa solicitação. A execução no SQL Editor fica auditada pelo projeto, com `reviewed_by` nulo por ser bootstrap sem aprovador anterior.
+- O Auth user foi observado com e-mail não confirmado. O bootstrap SQL não altera tabelas internas do Auth; confirmar o e-mail na administração de Authentication antes do primeiro login.
+- Versão do projeto `1.0.8`; migração e bootstrap ainda precisam ser executados pelo proprietário no Supabase.
