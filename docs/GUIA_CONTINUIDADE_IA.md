@@ -230,3 +230,7 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 ## Recolhimento da barra lateral (17/12/2026)
 - Botão circular na borda da sidebar, com ícones de abrir e fechar e estado salvo no navegador, seguindo a referência Scaglioni. Removido o texto redundante da marca.
 - Versão `1.0.17`.
+
+## Largura da barra lateral (17/12/2026)
+- Barra lateral expandida reduzida para 220 px; em telas pequenas respeita também o limite de 70% da largura.
+- Versão `1.0.18`.

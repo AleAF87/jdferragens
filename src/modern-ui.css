@@ -38,7 +38,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 .app-shell { min-height: calc(100vh - 50px); background: #f3f6f9; }
 .sidebar {
-  width: 274px;
+  width: 220px;
   padding: 20px 13px 16px;
   background: linear-gradient(180deg, #0b406a 0%, #09395f 100%);
   box-shadow: 10px 0 34px rgba(13, 46, 71, .08);
@@ -216,7 +216,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .content > header { padding: 0 20px; }
 }
 @media (max-width: 800px) {
-  .sidebar:not(.collapsed) { width: min(284px, 86vw); }
+  .sidebar:not(.collapsed) { width: min(220px, 70vw); }
   .stats { gap: 12px; }
   .stats > div { min-height: 130px; padding: 18px; }
 }
