@@ -189,4 +189,9 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 - Para ativar a alteração, publicar a função com `npx supabase functions deploy access-gateway --project-ref ayjxodcdokgfxhybauad` e publicar o novo build do site. Configurar no Supabase Auth a URL do site e o envio de e-mail/SMTP; o gateway deixa o Supabase usar a URL de confirmação configurada no projeto.
 - O usuário informou que a consulta atual retornou `perfil_existe=false` e `email_confirmado=false` para sua conta. Portanto, o bootstrap do Superuser ainda precisa criar o perfil correto antes que o menu e as ações administrativas fiquem disponíveis. A confirmação do e-mail é uma etapa separada.
 - Versão `1.0.9`. `npm run build` concluído com sucesso; o bundle em produção não foi publicado e a Edge Function não foi implantada por esta alteração.
-\n
+
+## Diagnóstico do login e mensagens específicas (17/12/2026)
+- O frontend agora apresenta a mensagem JSON devolvida pelo `access-gateway`, inclusive quando a Edge Function responde com status HTTP de erro.
+- CPF inexistente e senha incorreta continuam compartilhando `CPF ou senha incorretos` para não ampliar a enumeração de contas.
+- Se o Auth retornar `email_not_confirmed`, orientar a confirmação do endereço. Se a senha estiver correta e o pedido estiver pendente ou não aprovado, informar esse estado especificamente; falhas de consulta e indisponibilidade do Auth também possuem mensagens distintas.
+- Para ativar, publicar o novo bundle e reimplantar `access-gateway`. Versão `1.0.10`.

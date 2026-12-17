@@ -150,12 +150,27 @@ Deno.serve(async req => {
 
   if (payload.action === "login") {
     const cpf=digits(payload.cpf), password=String(payload.password??"");
-    if(cpf.length!==11 || !password) return respond({error:"CPF ou senha inválidos."},400);
-    const {data,error}=await admin.from("access_requests").select("email,status").eq("cpf",cpf).maybeSingle();
-    if(error || !data || data.status!=="aprovada") return respond({error:"CPF ou senha inválidos, ou acesso ainda não aprovado."},401);
-    const {data:session,error:loginError}=await actionClient.auth.signInWithPassword({email:data.email,password});
-    if(loginError || !session.session) return respond({error:"CPF ou senha inválidos, ou acesso ainda não aprovado."},401);
-    return respond({session:session.session});
+    if(cpf.length!==11 || !password) return respond({code:"INVALID_INPUT",error:"Informe o CPF completo e a senha."},400);
+    const {data,error:requestError}=await admin.from("access_requests").select("email,status").eq("cpf",cpf).maybeSingle();
+    if(requestError) return respond({code:"ACCESS_CHECK_FAILED",error:"N\u00e3o foi poss\u00edvel verificar a situa\u00e7\u00e3o do acesso. Tente novamente."},500);
+    if(!data) return respond({code:"INVALID_CREDENTIALS",error:"CPF ou senha incorretos."},401);
+
+    const {data:loginData,error:loginError}=await actionClient.auth.signInWithPassword({email:data.email,password});
+    if(loginError) {
+      const authCode=String((loginError as any).code??"").toLowerCase();
+      const authMessage=String(loginError.message??"").toLowerCase();
+      if(authCode==="email_not_confirmed" || authMessage.includes("email not confirmed")) {
+        return respond({code:"EMAIL_NOT_CONFIRMED",error:"O e-mail ainda n\u00e3o foi confirmado. Pe\u00e7a ao administrador o reenvio do link e confirme o endere\u00e7o antes de entrar."},401);
+      }
+      if(Number((loginError as any).status)>=500) {
+        return respond({code:"AUTH_UNAVAILABLE",error:"O servi\u00e7o de autentica\u00e7\u00e3o est\u00e1 temporariamente indispon\u00edvel. Tente novamente."},503);
+      }
+      return respond({code:"INVALID_CREDENTIALS",error:"CPF ou senha incorretos."},401);
+    }
+    if(!loginData.session) return respond({code:"INVALID_CREDENTIALS",error:"CPF ou senha incorretos."},401);
+    if(data.status==="pendente") return respond({code:"ACCESS_PENDING",error:"A senha est\u00e1 correta, mas sua solicita\u00e7\u00e3o ainda aguarda aprova\u00e7\u00e3o do administrador."},403);
+    if(data.status!=="aprovada") return respond({code:"ACCESS_NOT_APPROVED",error:"Sua solicita\u00e7\u00e3o n\u00e3o est\u00e1 aprovada. Fale com o administrador."},403);
+    return respond({session:loginData.session});
   }
 
   return respond({error:"Ação inválida."},400);
