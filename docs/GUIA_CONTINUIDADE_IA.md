@@ -195,3 +195,10 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 - CPF inexistente e senha incorreta continuam compartilhando `CPF ou senha incorretos` para não ampliar a enumeração de contas.
 - Se o Auth retornar `email_not_confirmed`, orientar a confirmação do endereço. Se a senha estiver correta e o pedido estiver pendente ou não aprovado, informar esse estado especificamente; falhas de consulta e indisponibilidade do Auth também possuem mensagens distintas.
 - Para ativar, publicar o novo bundle e reimplantar `access-gateway`. Versão `1.0.10`.
+
+## Confirmação de e-mail removida (17/12/2026)
+- Esta seção substitui a configuração de confirmação descrita acima. Novos usuários são criados pelo `access-gateway` com `email_confirm=true` e podem entrar sem receber link de confirmação.
+- Removidos da página `Usuários` o status de confirmação e o botão de reenvio; removida também a ação `resend-email-verification` da Edge Function. A página continua restrita a perfis ativos de nível 0 ou 10 e mostra o status ativo/inativo da conta.
+- No projeto Supabase hospedado, desativar `Confirm Email` em **Authentication → Sign In / Providers → Email** para alinhar a configuração Auth. O fluxo do app cria contas apenas pela Edge Function com chave administrativa; não usa `signUp` público.
+- Contas já existentes e ainda não confirmadas podem precisar de regularização única em Authentication → Users; verificar o estado antes do próximo login. A alteração não muda senhas nem solicitações de acesso.
+- Publicar a Edge Function e o site para aplicar as mudanças. Build local concluído; versão `1.0.11`.

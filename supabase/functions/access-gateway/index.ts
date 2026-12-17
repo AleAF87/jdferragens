@@ -65,29 +65,13 @@ Deno.serve(async req => {
     const users=authUsers.map(user=>{
       const profile=profiles.get(user.id),request=requests.get(user.id);
       return {
-        id:user.id,email:user.email??null,email_confirmed_at:user.email_confirmed_at??null,
+        id:user.id,email:user.email??null,
         created_at:user.created_at??null,full_name:profile?.full_name??request?.full_name??user.user_metadata?.full_name??null,
         role:profile?.role??null,access_level:profile?.access_level??null,active:profile?.active??null,
         requested_type:request?.requested_type??null,request_status:request?.status??null,
       };
     });
     return respond({users,page,has_more:authUsers.length===perPage});
-  }
-
-  if (payload.action === "resend-email-verification") {
-    const access=await authorizeAdministrator();
-    if("response" in access) return access.response;
-    const userId=String(payload.user_id??"");
-    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)) {
-      return respond({error:"Usuário inválido."},400);
-    }
-    const {data:userData,error:userError}=await admin.auth.admin.getUserById(userId);
-    const target=userData?.user;
-    if(userError || !target?.email) return respond({error:"Não foi possível localizar o e-mail deste usuário."},404);
-    if(target.email_confirmed_at) return respond({error:"Este e-mail já está verificado."},409);
-    const {error:resendError}=await actionClient.auth.resend({type:"signup",email:target.email});
-    if(resendError) return respond({error:"Não foi possível reenviar a confirmação. Verifique a configuração de e-mail do Supabase."},502);
-    return respond({success:true});
   }
 
   if (payload.action === "check-cpf") {
@@ -117,7 +101,7 @@ Deno.serve(async req => {
     const {data:found}=await admin.from("access_requests").select("id").eq("cpf",cpf).maybeSingle();
     if(found) return respond({error:"Já existe uma solicitação para este CPF."},409);
     const {data:userData,error:userError}=await admin.auth.admin.createUser({
-      email,password:d.senha,email_confirm:false,user_metadata:{full_name:String(d.nome).trim(),cpf}
+      email,password:d.senha,email_confirm:true,user_metadata:{full_name:String(d.nome).trim(),cpf}
     });
     if(userError || !userData.user) return respond({error:"Não foi possível iniciar o cadastro. Verifique se o e-mail já está em uso."},409);
 
@@ -157,11 +141,6 @@ Deno.serve(async req => {
 
     const {data:loginData,error:loginError}=await actionClient.auth.signInWithPassword({email:data.email,password});
     if(loginError) {
-      const authCode=String((loginError as any).code??"").toLowerCase();
-      const authMessage=String(loginError.message??"").toLowerCase();
-      if(authCode==="email_not_confirmed" || authMessage.includes("email not confirmed")) {
-        return respond({code:"EMAIL_NOT_CONFIRMED",error:"O e-mail ainda n\u00e3o foi confirmado. Pe\u00e7a ao administrador o reenvio do link e confirme o endere\u00e7o antes de entrar."},401);
-      }
       if(Number((loginError as any).status)>=500) {
         return respond({code:"AUTH_UNAVAILABLE",error:"O servi\u00e7o de autentica\u00e7\u00e3o est\u00e1 temporariamente indispon\u00edvel. Tente novamente."},503);
       }
