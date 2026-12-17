@@ -245,3 +245,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .sidebar.collapsed .side-brand > .side-brand-logo { display: grid; }
 .user-card strong, .header-user span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .user-card > div:last-child { min-width: 0; }
+
+.sidebar { position: relative; }
+.sidebar-toggle { position: absolute; top: 24px; right: -14px; z-index: 20; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border: 1px solid #dce6ec; border-radius: 50%; background: #fff; color: #0b406a; box-shadow: 0 3px 10px rgba(11,40,60,.18); cursor: pointer; transition: background .18s, color .18s; }
+.sidebar-toggle:hover { background: #e9f2f8; color: #082d49; }
