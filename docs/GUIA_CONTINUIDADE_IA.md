@@ -217,3 +217,8 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 - Incluída `public/jd-ferragens-logo.png`, versão PNG com transparência para a marca enviada pelo usuário.
 - A logo aparece no cartão de login e na identificação da sidebar. A sidebar tem fundo azul institucional; a logo fica dentro de um cartão branco para manter contraste. No login, o fundo claro permite usar a transparência diretamente. O favicon também passou a usar fundo branco e símbolo azul.
 - Versão `1.0.14`.
+
+## Atualização do sistema visual (17/12/2026)
+- Adicionado `src/modern-ui.css`, importado após as folhas existentes para padronizar superfícies, espaçamento, tipografia, foco, estados hover e responsividade nas telas do ERP.
+- A direção visual usa espaçamento generoso, cards arredondados, sombras leves, cabeçalho translúcido e animações discretas, preservando a identidade azul/branca da JD. Inspira-se em padrões de acabamento atuais e clareza de iOS, sem replicar literalmente a interface da Apple.
+- Versão `1.0.15`.

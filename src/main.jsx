@@ -6,6 +6,7 @@ import './styles.css';
 import './pages.css';
 import RequestAccess from './RequestAccess';
 import UsersPage from './Users';
+import './modern-ui.css';
 import {version} from '../package.json';
 import {supabase, supabaseReady} from './supabase';
 
