@@ -222,3 +222,7 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 - Adicionado `src/modern-ui.css`, importado após as folhas existentes para padronizar superfícies, espaçamento, tipografia, foco, estados hover e responsividade nas telas do ERP.
 - A direção visual usa espaçamento generoso, cards arredondados, sombras leves, cabeçalho translúcido e animações discretas, preservando a identidade azul/branca da JD. Inspira-se em padrões de acabamento atuais e clareza de iOS, sem replicar literalmente a interface da Apple.
 - Versão `1.0.15`.
+
+## Barra lateral e identidade do usu?rio (17/12/2026)
+- Logo reduzida; menu recolhido centraliza os ?cones e mant?m a marca vis?vel. O cabe?alho e a barra lateral exibem o nome da conta autenticada.
+- Vers?o `1.0.16`.

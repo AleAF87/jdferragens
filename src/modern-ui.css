@@ -237,3 +237,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+.side-brand-logo { max-width: 150px; }
+.sidebar.collapsed .side-brand-logo { max-width: 48px; }
+.sidebar.collapsed .side-section button, .sidebar.collapsed .side-bottom > button { justify-content: center; padding: 0; }
+.sidebar.collapsed .user-card { justify-content: center; padding-inline: 0; }
+.sidebar.collapsed .side-brand > .side-brand-logo { display: grid; }
+.user-card strong, .header-user span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-card > div:last-child { min-width: 0; }
