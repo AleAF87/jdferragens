@@ -81,7 +81,7 @@ No GitHub, commits recentes desta conversa adicionaram:
 4. Definir forma de verificação do e-mail. Usuário pendente não acessa. A aprovação deve ser feita por endpoint admin autenticado, checando role em tabela/protegido por RLS; nunca confiar em campo enviado pelo navegador.
 5. Implementar administração de solicitações (listar pendentes, ver detalhe, aprovar/recusar). Na aprovação, criar/vincular `profiles`, atribuir role segura, e marcar status com trilha de auditoria.
 6. Finalizar login: chamar função segura, aceitar sessão Supabase Auth, persistir sessão via SDK, proteger rotas validando sessão/usuário/permissões. Remover Firebase legada só após confirmar não haver outros usos.
-7. Corrigir recuperação de senha (“Esqueci minha senha”) para fluxo seguro baseado em e-mail e política aprovada, sem revelar endereço.
+7. Recuperação de senha por e-mail fica adiada; enquanto isso, o e-mail é apenas dado de contato consultável na página `Usuários`.
 8. Configurar Supabase secrets para Edge Function: `SUPABASE_URL`, `SUPABASE_ANON_KEY` (ou publishable equivalente aceito) e `SUPABASE_SERVICE_ROLE_KEY` no runtime; nunca colocar service role no Vite. Conferir secret names da plataforma.
 9. Configurar ambiente de build/deploy com `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_CLOUDINARY_CLOUD_NAME`; `.env.local` não é versionado. O usuário informou o Project URL, a chave publishable e o cloud name no chat; consultar contexto atual, não copiar segredos para Git.
 10. Confirmar hospedagem/roteamento SPA para refresh em `/solicitar-acesso`; criar fallback apropriado na plataforma (ex. Netlify `_redirects` ou configuração equivalente) e validar build/deploy.
@@ -202,3 +202,9 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 - No projeto Supabase hospedado, desativar `Confirm Email` em **Authentication → Sign In / Providers → Email** para alinhar a configuração Auth. O fluxo do app cria contas apenas pela Edge Function com chave administrativa; não usa `signUp` público.
 - Contas já existentes e ainda não confirmadas podem precisar de regularização única em Authentication → Users; verificar o estado antes do próximo login. A alteração não muda senhas nem solicitações de acesso.
 - Publicar a Edge Function e o site para aplicar as mudanças. Build local concluído; versão `1.0.11`.
+
+## Login por CPF e e-mail somente para consulta (17/12/2026)
+- O identificador de login exibido ao usuário é CPF + senha. O gateway consulta o e-mail cadastrado internamente apenas para autenticar no Supabase Auth.
+- O e-mail permanece como dado de contato e pode ser consultado na página administrativa `Usuários`; não é usado como identificador de entrada, confirmação nem recuperação de senha.
+- Recuperação de senha e configuração SMTP ficam adiadas. Removido do login o placeholder `Esqueci minha senha`.
+- Versão `1.0.12`; build local concluído.
