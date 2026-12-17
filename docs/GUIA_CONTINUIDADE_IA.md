@@ -208,3 +208,7 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 - O e-mail permanece como dado de contato e pode ser consultado na página administrativa `Usuários`; não é usado como identificador de entrada, confirmação nem recuperação de senha.
 - Recuperação de senha e configuração SMTP ficam adiadas. Removido do login o placeholder `Esqueci minha senha`.
 - Versão `1.0.12`; build local concluído.
+
+## Espaçamento do login (17/12/2026)
+- Adicionado espaçamento entre o campo de senha e o botão principal; incluída uma linha divisória abaixo do botão, antes das opções de solicitação de acesso.
+- Versão `1.0.13`.
