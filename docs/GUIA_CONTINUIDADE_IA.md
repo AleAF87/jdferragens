@@ -234,3 +234,7 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 ## Largura da barra lateral (17/12/2026)
 - Barra lateral expandida reduzida para 220 px; em telas pequenas respeita também o limite de 70% da largura.
 - Versão `1.0.18`.
+
+## Nome na barra lateral (17/12/2026)
+- O cartão do usuário na barra lateral exibe apenas o primeiro nome; o cabeçalho continua exibindo o nome completo.
+- Versão `1.0.19`.
