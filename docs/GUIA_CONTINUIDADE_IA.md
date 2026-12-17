@@ -212,3 +212,8 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 ## Espaçamento do login (17/12/2026)
 - Adicionado espaçamento entre o campo de senha e o botão principal; incluída uma linha divisória abaixo do botão, antes das opções de solicitação de acesso.
 - Versão `1.0.13`.
+
+## Identidade visual da logo JD (17/12/2026)
+- Incluída `public/jd-ferragens-logo.png`, versão PNG com transparência para a marca enviada pelo usuário.
+- A logo aparece no cartão de login e na identificação da sidebar. A sidebar tem fundo azul institucional; a logo fica dentro de um cartão branco para manter contraste. No login, o fundo claro permite usar a transparência diretamente. O favicon também passou a usar fundo branco e símbolo azul.
+- Versão `1.0.14`.
