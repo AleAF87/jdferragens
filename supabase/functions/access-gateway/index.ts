@@ -24,6 +24,72 @@ Deno.serve(async req => {
   let payload: any;
   try { payload = await req.json(); } catch { return respond({error:"Requisição inválida."},400); }
 
+  const authorizeAdministrator = async () => {
+    const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
+    if (!token) return { response: respond({error:"Autenticação necessária."},401) };
+    const {data:authData,error:authError}=await actionClient.auth.getUser(token);
+    if(authError || !authData.user) return { response: respond({error:"Sessão inválida ou expirada."},401) };
+    const {data:profile,error:profileError}=await admin.from("profiles")
+      .select("id,full_name,role,access_level,active")
+      .eq("id",authData.user.id).maybeSingle();
+    if(profileError) return { response: respond({error:"Não foi possível validar as permissões."},500) };
+    const level=Number(profile?.access_level);
+    if(!profile || profile.active!==true || profile.access_level===null || !Number.isInteger(level) || level>10) {
+      return { response: respond({error:"Acesso restrito a superuser e administrador."},403) };
+    }
+    return { user:authData.user, profile };
+  };
+
+  if (payload.action === "my-access") {
+    const access=await authorizeAdministrator();
+    if("response" in access) return access.response;
+    return respond({access_level:access.profile.access_level,full_name:access.profile.full_name,role:access.profile.role});
+  }
+
+  if (payload.action === "list-users") {
+    const access=await authorizeAdministrator();
+    if("response" in access) return access.response;
+    const page=Math.max(1,Math.min(1000,Number.parseInt(String(payload.page??"1"),10)||1));
+    const perPage=50;
+    const {data:authData,error:authError}=await admin.auth.admin.listUsers({page,perPage});
+    if(authError) return respond({error:"Não foi possível consultar os usuários."},500);
+    const authUsers=authData.users??[];
+    const ids=authUsers.map(user=>user.id);
+    const [profileResult,requestResult]=ids.length?await Promise.all([
+      admin.from("profiles").select("id,full_name,role,access_level,active").in("id",ids),
+      admin.from("access_requests").select("auth_user_id,full_name,requested_type,status,created_at").in("auth_user_id",ids),
+    ]):[{data:[],error:null},{data:[],error:null}];
+    if(profileResult.error || requestResult.error) return respond({error:"Não foi possível carregar os perfis dos usuários."},500);
+    const profiles=new Map((profileResult.data??[]).map(row=>[row.id,row] as const));
+    const requests=new Map((requestResult.data??[]).map(row=>[row.auth_user_id,row] as const));
+    const users=authUsers.map(user=>{
+      const profile=profiles.get(user.id),request=requests.get(user.id);
+      return {
+        id:user.id,email:user.email??null,email_confirmed_at:user.email_confirmed_at??null,
+        created_at:user.created_at??null,full_name:profile?.full_name??request?.full_name??user.user_metadata?.full_name??null,
+        role:profile?.role??null,access_level:profile?.access_level??null,active:profile?.active??null,
+        requested_type:request?.requested_type??null,request_status:request?.status??null,
+      };
+    });
+    return respond({users,page,has_more:authUsers.length===perPage});
+  }
+
+  if (payload.action === "resend-email-verification") {
+    const access=await authorizeAdministrator();
+    if("response" in access) return access.response;
+    const userId=String(payload.user_id??"");
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)) {
+      return respond({error:"Usuário inválido."},400);
+    }
+    const {data:userData,error:userError}=await admin.auth.admin.getUserById(userId);
+    const target=userData?.user;
+    if(userError || !target?.email) return respond({error:"Não foi possível localizar o e-mail deste usuário."},404);
+    if(target.email_confirmed_at) return respond({error:"Este e-mail já está verificado."},409);
+    const {error:resendError}=await actionClient.auth.resend({type:"signup",email:target.email});
+    if(resendError) return respond({error:"Não foi possível reenviar a confirmação. Verifique a configuração de e-mail do Supabase."},502);
+    return respond({success:true});
+  }
+
   if (payload.action === "check-cpf") {
     const cpf = digits(payload.cpf);
     if (cpf.length !== 11) return respond({available:false,message:"Digite os 11 números do CPF."},400);

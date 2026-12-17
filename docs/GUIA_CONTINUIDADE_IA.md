@@ -180,3 +180,13 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 - `supabase/manual/BOOTSTRAP_FIRST_SUPERUSER.sql` é o procedimento transacional manual. Substituir placeholders pelos IDs confirmados; exige uma solicitação pendente do tipo `administrativo`; cria/atualiza perfil `role=admin`, `access_level=0` e aprova somente essa solicitação. A execução no SQL Editor fica auditada pelo projeto, com `reviewed_by` nulo por ser bootstrap sem aprovador anterior.
 - O Auth user foi observado com e-mail não confirmado. O bootstrap SQL não altera tabelas internas do Auth; confirmar o e-mail na administração de Authentication antes do primeiro login.
 - Versão do projeto `1.0.8`; migração e bootstrap ainda precisam ser executados pelo proprietário no Supabase.
+
+## Administração de usuários e confirmação de e-mail (17/12/2026)
+- Criada a rota `/usuarios`, acessível pelo menu somente quando a função `access-gateway` confirma nível `0` (Superuser) ou `10` (Administrador) e perfil ativo.
+- A tela lista usuários do Supabase Auth em páginas de 50, com nome, e-mail, papel/nível e estado da confirmação. CPF não é retornado à interface.
+- O botão `Verificar e-mail` aparece para contas ainda não confirmadas. Ao clicar, o gateway solicita `auth.resend` do tipo `signup`; a pessoa precisa abrir a mensagem recebida e seguir o link para confirmar. Contas já confirmadas mostram `E-mail verificado`.
+- Segurança obrigatória no servidor: cada ação administrativa valida o token com Auth e consulta `profiles` usando chave de serviço; exige `active=true` e nível inteiro de 0 a 10. Nunca confiar apenas no menu ou em dados enviados pelo navegador. A chave de serviço permanece exclusivamente nos secrets do Edge Function.
+- Para ativar a alteração, publicar a função com `npx supabase functions deploy access-gateway --project-ref ayjxodcdokgfxhybauad` e publicar o novo build do site. Configurar no Supabase Auth a URL do site e o envio de e-mail/SMTP; o gateway deixa o Supabase usar a URL de confirmação configurada no projeto.
+- O usuário informou que a consulta atual retornou `perfil_existe=false` e `email_confirmado=false` para sua conta. Portanto, o bootstrap do Superuser ainda precisa criar o perfil correto antes que o menu e as ações administrativas fiquem disponíveis. A confirmação do e-mail é uma etapa separada.
+- Versão `1.0.9`. `npm run build` concluído com sucesso; o bundle em produção não foi publicado e a Edge Function não foi implantada por esta alteração.
+\n
