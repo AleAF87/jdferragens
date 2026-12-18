@@ -295,3 +295,6 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 
 ## Ordem inicial do estoque (18/12/2026)
 - A tabela de estoque abre ordenada pelo código em ordem decrescente; cabeçalhos continuam permitindo alterar a ordem. Versão `1.0.33`.
+
+## Colunas e ordenação do cadastro (18/12/2026)
+- Cadastro apresenta foto, código e SKU, categoria, subcategoria, descrição e saldos em colunas, com unidade e status. A ordenação inicial é por código decrescente; cabeçalhos permitem alternar a ordem. Foto segue como marcador até integração de imagem. Versão `1.0.34`.
