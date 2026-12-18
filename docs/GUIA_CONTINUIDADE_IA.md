@@ -267,3 +267,7 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 - Nova regra aprovada: código interno gerado no cadastro no banco a partir de 10000; segue crescendo além de cinco dígitos. As instruções anteriores de usar codigo_produto legado como código interno precisam de revisão na importação.
 - Preparados scripts manuais `supabase/manual/PREVIA_RENUMERACAO_PRODUTOS.sql` e `RENUMERAR_PRODUTOS_E_GERAR_CODIGOS.sql`. Ainda não executados nem testados em banco; conferir previamente referências indiretas, triggers, integrações e aprovar a correspondência código antigo/novo. O script guarda backup e bloqueia referências por chave estrangeira ao código.
 - Persistência da tela de produtos e importador ainda não implementados; não apresentar o contador como integrado ao frontend. Produtos atuais na tela são temporários.
+
+## Remoção dos produtos de exemplo (18/12/2026)
+- Removidos os cinco produtos fictícios que eram carregados no estado inicial da aplicação. A tabela `products` foi informada pelo usuário como vazia; backup da migração, contador e gerador existem. A tela de produtos e o importador continuam sem persistência no Supabase e ainda devem ser conectados.
+- Versão `1.0.26`.
