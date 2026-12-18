@@ -286,3 +286,6 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 
 ## Ordenação da tabela de estoque (18/12/2026)
 - Cabeçalhos de dados ordenam localmente a lista filtrada; primeiro clique decrescente, próximo crescente. Códigos e quantidades usam comparação numérica natural. Foto e ações não são ordenáveis; reservado permanece zero até integração. Versão `1.0.30`.
+
+## Ordem do menu (18/12/2026)
+- Ordem: Dashboard, Cadastro, Estoque, Pedidos, Clientes, Documentos, Categorias, Configurações e Usuários. As permissões existentes foram mantidas. Versão `1.0.31`.
