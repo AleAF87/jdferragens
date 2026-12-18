@@ -242,3 +242,8 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 ## Ações nos produtos (18/12/2026)
 - Cadastro e Estoque oferecem visualização, edição e exclusão com confirmação. Os produtos ainda são dados temporários em memória, sem persistência no Supabase; as alterações são perdidas ao recarregar. Movimentações reais e permissões de produto ainda precisam ser implementadas no servidor.
 - Versão `1.0.20`.
+
+## Categorias e subcategorias (18/12/2026)
+- Tela administrativa /categorias cadastra, edita e remove opções por desativação, preservando histórico. Selects dependentes no cadastro de produto e edição no estoque. Escrita limitada por RLS a perfis ativos nível 0 a 10.
+- Aplicar manualmente `supabase/migrations/202612180001_product_taxonomy.sql` no SQL Editor do projeto hospedado antes de usar; não foi aplicada automaticamente. Produtos ainda são temporários e guardam nomes; futura persistência deve referenciar IDs e proteger histórico.
+- Versão `1.0.21`.
