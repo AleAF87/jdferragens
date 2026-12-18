@@ -276,3 +276,6 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 - Nova migração `202612180002_product_import.sql`: campos do CSV, código legado único, RPC de importação transacional e listagem administrativa. Requer migração de categorias e contador/trigger de código já instalados. Aplicar manualmente no Supabase; não aplicado automaticamente.
 - O CSV preserva NCM, descrição original, cor e acabamento. Unidade é obrigatória: 82 linhas do arquivo de origem estão sem unidade e precisam de revisão pelo usuário; a tela permite corrigir cada linha. Importação é atômica e código novo é atribuído pelo trigger do banco.
 - Cadastro manual, edição/exclusão e movimentação de estoque permanecem pendentes e estão desabilitados para evitar simulação enganosa. Revendedor não está integrado. RPCs restritas a nível 0 ou 10. Testes reais contra Supabase pendentes. Versão `1.0.27`.
+
+## Correção da importação de categorias (18/12/2026)
+- A migração `202612180003_fix_import_category.sql` substitui a função de importação para remover a ambiguidade entre variáveis e colunas `category_id`. Deve ser aplicada após `202612180002_product_import.sql` no SQL Editor. Não aplicada nem validada no banco hospedado. Versão `1.0.28`.
