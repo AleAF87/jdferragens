@@ -271,3 +271,8 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 ## Remoção dos produtos de exemplo (18/12/2026)
 - Removidos os cinco produtos fictícios que eram carregados no estado inicial da aplicação. A tabela `products` foi informada pelo usuário como vazia; backup da migração, contador e gerador existem. A tela de produtos e o importador continuam sem persistência no Supabase e ainda devem ser conectados.
 - Versão `1.0.26`.
+
+## Importação persistente de produtos (18/12/2026)
+- Nova migração `202612180002_product_import.sql`: campos do CSV, código legado único, RPC de importação transacional e listagem administrativa. Requer migração de categorias e contador/trigger de código já instalados. Aplicar manualmente no Supabase; não aplicado automaticamente.
+- O CSV preserva NCM, descrição original, cor e acabamento. Unidade é obrigatória: 82 linhas do arquivo de origem estão sem unidade e precisam de revisão pelo usuário; a tela permite corrigir cada linha. Importação é atômica e código novo é atribuído pelo trigger do banco.
+- Cadastro manual, edição/exclusão e movimentação de estoque permanecem pendentes e estão desabilitados para evitar simulação enganosa. Revendedor não está integrado. RPCs restritas a nível 0 ou 10. Testes reais contra Supabase pendentes. Versão `1.0.27`.
