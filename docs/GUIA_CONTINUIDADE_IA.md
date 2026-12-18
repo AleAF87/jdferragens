@@ -247,3 +247,7 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 - Tela administrativa /categorias cadastra, edita e remove opções por desativação, preservando histórico. Selects dependentes no cadastro de produto e edição no estoque. Escrita limitada por RLS a perfis ativos nível 0 a 10.
 - Aplicar manualmente `supabase/migrations/202612180001_product_taxonomy.sql` no SQL Editor do projeto hospedado antes de usar; não foi aplicada automaticamente. Produtos ainda são temporários e guardam nomes; futura persistência deve referenciar IDs e proteger histórico.
 - Versão `1.0.21`.
+
+## Organização visual de categorias (18/12/2026)
+- Tela /categorias apresenta categorias pesquisáveis e painel de subcategorias da categoria selecionada; criação e edição usam formulários identificados. Em telas pequenas os painéis ficam empilhados. As operações e permissões existentes foram preservadas.
+- Versão `1.0.22`.
