@@ -259,3 +259,6 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 ## Arquivamento de categorias (18/12/2026)
 - Categorias e subcategorias arquivadas permanecem visíveis com nome riscado e podem ser reativadas. O arquivamento usa `active=false` e conserva os registros; categorias arquivadas ocultam suas subcategorias dos selects sem alterar o estado individual delas. Índices únicos existentes impedem duplicatas inclusive arquivadas.
 - Versão `1.0.24`.
+
+## Identificação da ação de arquivo (18/12/2026)
+- Os controles de categorias e subcategorias exibem ícone de arquivo e texto Arquivar ou Reativar. Versão `1.0.25`.
