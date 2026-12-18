@@ -283,3 +283,6 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 ## Colunas do estoque (18/12/2026)
 - Estoque apresenta foto, código e SKU, categoria, subcategoria e descrição antes dos saldos. A foto exibe marcador enquanto a integração Cloudinary não estiver pronta; SKU vazio aparece como traço.
 - A listagem usa `list_jd_products_v2`; aplicar `supabase/migrations/202612180004_stock_sku.sql` no projeto hospedado. A migração não foi aplicada nem testada no banco remoto. Versão `1.0.29`.
+
+## Ordenação da tabela de estoque (18/12/2026)
+- Cabeçalhos de dados ordenam localmente a lista filtrada; primeiro clique decrescente, próximo crescente. Códigos e quantidades usam comparação numérica natural. Foto e ações não são ordenáveis; reservado permanece zero até integração. Versão `1.0.30`.
