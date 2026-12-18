@@ -33,7 +33,7 @@ export default function Categories({taxonomy, refresh}) {
   };
   const remove=async(type,row)=>{
     const description=type==='category'&&count(row.id)?' Suas subcategorias também deixarão de aparecer nas opções.':'';
-    if(!window.confirm(`Remover “${row.name}” das opções disponíveis?${description}`))return;
+    if(!window.confirm(`Remover “${row.name}” das opções dos campos de seleção?${description}\n\nOs produtos já cadastrados manterão essa informação.`))return;
     setBusy(true);setMessage('');
     try{const table=type==='category'?'product_categories':'product_subcategories';const {error}=await supabase.from(table).update({active:false}).eq('id',row.id);if(error)throw error;await refresh();if(type==='category'&&selectedId===row.id)setSelectedId('');if(form?.id===row.id)cancel()}
     catch(error){console.error('Falha ao remover opção:',error);setMessage('Não foi possível remover a opção.')}

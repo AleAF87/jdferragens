@@ -251,3 +251,7 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 ## Organização visual de categorias (18/12/2026)
 - Tela /categorias apresenta categorias pesquisáveis e painel de subcategorias da categoria selecionada; criação e edição usam formulários identificados. Em telas pequenas os painéis ficam empilhados. As operações e permissões existentes foram preservadas.
 - Versão `1.0.22`.
+
+## Remoção de opções de categoria (18/12/2026)
+- Remover uma categoria ou subcategoria desativa a opção dos selects, sem apagar a informação de produtos existentes. Ao integrar produtos persistentes ao banco, manter referências históricas e impedir exclusão em cascata; dados de produto atuais ainda são temporários em memória.
+- Versão `1.0.23`.
