@@ -262,3 +262,8 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 
 ## Identificação da ação de arquivo (18/12/2026)
 - Os controles de categorias e subcategorias exibem ícone de arquivo e texto Arquivar ou Reativar. Versão `1.0.25`.
+
+## Códigos sequenciais de produtos (18/12/2026)
+- Nova regra aprovada: código interno gerado no cadastro no banco a partir de 10000; segue crescendo além de cinco dígitos. As instruções anteriores de usar codigo_produto legado como código interno precisam de revisão na importação.
+- Preparados scripts manuais `supabase/manual/PREVIA_RENUMERACAO_PRODUTOS.sql` e `RENUMERAR_PRODUTOS_E_GERAR_CODIGOS.sql`. Ainda não executados nem testados em banco; conferir previamente referências indiretas, triggers, integrações e aprovar a correspondência código antigo/novo. O script guarda backup e bloqueia referências por chave estrangeira ao código.
+- Persistência da tela de produtos e importador ainda não implementados; não apresentar o contador como integrado ao frontend. Produtos atuais na tela são temporários.
