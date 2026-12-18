@@ -305,3 +305,6 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 ## Duplicar produto (18/12/2026)
 - A ação no Cadastro abre formulário com atributos da origem, SKU vazio e código gerado pelo trigger ao inserir. Preserva marca, custo, preço, margem mínima e estoque mínimo, com saldo inicial zero; código legado e código de barras não são copiados. Categorias arquivadas exigem seleção ativa.
 - Aplicar `202612180006_duplicate_product.sql` no Supabase; ainda não foi executada nem verificada no banco. Fotos não estão integradas ao produto nem ao Cloudinary; a duplicação de foto permanece pendente até definir o modelo de anexos e sua implantação. Versão `1.0.36`.
+
+## Descrição de origem na duplicação (18/12/2026)
+- Removido o campo Descrição original do modal de duplicação; o aplicativo não envia essa informação ao criar a cópia. O registro de origem é preservado. Versão `1.0.37`.
