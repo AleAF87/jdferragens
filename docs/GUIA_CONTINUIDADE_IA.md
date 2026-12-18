@@ -289,3 +289,6 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 
 ## Ordem do menu (18/12/2026)
 - Ordem: Dashboard, Cadastro, Estoque, Pedidos, Clientes, Documentos, Categorias, Configurações e Usuários. As permissões existentes foram mantidas. Versão `1.0.31`.
+
+## Ações persistentes de produto (18/12/2026)
+- Restaurados botões de visualizar, editar e arquivar/reativar em Cadastro e Estoque. Edição preserva código, não altera estoque e valida categoria/subcategoria no servidor; arquivamento preserva histórico. Aplicação exige `202612180005_product_actions.sql` no Supabase após as migrações anteriores. SQL ainda não aplicado nem validado no banco hospedado. Versão `1.0.32`.
