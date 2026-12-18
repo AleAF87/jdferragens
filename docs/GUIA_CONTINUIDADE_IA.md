@@ -298,3 +298,6 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 
 ## Colunas e ordenação do cadastro (18/12/2026)
 - Cadastro apresenta foto, código e SKU, categoria, subcategoria, descrição e saldos em colunas, com unidade e status. A ordenação inicial é por código decrescente; cabeçalhos permitem alternar a ordem. Foto segue como marcador até integração de imagem. Versão `1.0.34`.
+
+## Paginação e largura das tabelas (18/12/2026)
+- Cadastro apresenta somente foto, código/SKU, categoria, subcategoria, descrição, unidade, status e ações. Estoque preserva saldos e tem rolagem horizontal interna. Ambas usam paginação local de 10 itens sobre a lista filtrada e ordenada. Versão `1.0.35`.
