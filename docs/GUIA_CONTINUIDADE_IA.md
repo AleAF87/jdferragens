@@ -238,3 +238,7 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 ## Nome na barra lateral (17/12/2026)
 - O cartão do usuário na barra lateral exibe apenas o primeiro nome; o cabeçalho continua exibindo o nome completo.
 - Versão `1.0.19`.
+
+## Ações nos produtos (18/12/2026)
+- Cadastro e Estoque oferecem visualização, edição e exclusão com confirmação. Os produtos ainda são dados temporários em memória, sem persistência no Supabase; as alterações são perdidas ao recarregar. Movimentações reais e permissões de produto ainda precisam ser implementadas no servidor.
+- Versão `1.0.20`.
