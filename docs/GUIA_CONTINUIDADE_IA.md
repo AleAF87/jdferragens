@@ -255,3 +255,7 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 ## Remoção de opções de categoria (18/12/2026)
 - Remover uma categoria ou subcategoria desativa a opção dos selects, sem apagar a informação de produtos existentes. Ao integrar produtos persistentes ao banco, manter referências históricas e impedir exclusão em cascata; dados de produto atuais ainda são temporários em memória.
 - Versão `1.0.23`.
+
+## Arquivamento de categorias (18/12/2026)
+- Categorias e subcategorias arquivadas permanecem visíveis com nome riscado e podem ser reativadas. O arquivamento usa `active=false` e conserva os registros; categorias arquivadas ocultam suas subcategorias dos selects sem alterar o estado individual delas. Índices únicos existentes impedem duplicatas inclusive arquivadas.
+- Versão `1.0.24`.
