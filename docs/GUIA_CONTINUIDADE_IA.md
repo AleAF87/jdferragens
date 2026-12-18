@@ -279,3 +279,7 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 
 ## Correção da importação de categorias (18/12/2026)
 - A migração `202612180003_fix_import_category.sql` substitui a função de importação para remover a ambiguidade entre variáveis e colunas `category_id`. Deve ser aplicada após `202612180002_product_import.sql` no SQL Editor. Não aplicada nem validada no banco hospedado. Versão `1.0.28`.
+
+## Colunas do estoque (18/12/2026)
+- Estoque apresenta foto, código e SKU, categoria, subcategoria e descrição antes dos saldos. A foto exibe marcador enquanto a integração Cloudinary não estiver pronta; SKU vazio aparece como traço.
+- A listagem usa `list_jd_products_v2`; aplicar `supabase/migrations/202612180004_stock_sku.sql` no projeto hospedado. A migração não foi aplicada nem testada no banco remoto. Versão `1.0.29`.
