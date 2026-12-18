@@ -301,3 +301,7 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 
 ## Paginação e largura das tabelas (18/12/2026)
 - Cadastro apresenta somente foto, código/SKU, categoria, subcategoria, descrição, unidade, status e ações. Estoque preserva saldos e tem rolagem horizontal interna. Ambas usam paginação local de 10 itens sobre a lista filtrada e ordenada. Versão `1.0.35`.
+
+## Duplicar produto (18/12/2026)
+- A ação no Cadastro abre formulário com atributos da origem, SKU vazio e código gerado pelo trigger ao inserir. Preserva marca, custo, preço, margem mínima e estoque mínimo, com saldo inicial zero; código legado e código de barras não são copiados. Categorias arquivadas exigem seleção ativa.
+- Aplicar `202612180006_duplicate_product.sql` no Supabase; ainda não foi executada nem verificada no banco. Fotos não estão integradas ao produto nem ao Cloudinary; a duplicação de foto permanece pendente até definir o modelo de anexos e sua implantação. Versão `1.0.36`.
