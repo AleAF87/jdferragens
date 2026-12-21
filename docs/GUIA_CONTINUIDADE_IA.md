@@ -321,3 +321,7 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 ## SKU automático (21/12/2026)
 - Regra inspirada no Scaglioni: duas letras da categoria, duas da subcategoria, iniciais das palavras da descrição, sequência de 01 a 99. Nomes normalizados sem acentos. SKU gerado no banco no INSERT ou quando o SKU estiver vazio em uma atualização; valores existentes são preservados. O contador por prefixo usa bloqueio transacional e verifica SKUs existentes, inclusive arquivadas.
 - Aplicar `202612210003_product_sku_generator.sql` após as migrações de produto; ela preenche SKUs vazios de produtos com classificação completa e mantém incompletos para revisão. Limite de 99 por prefixo igual à referência; se excedido a operação falha. Migração não executada nem testada no banco remoto. Versão `1.0.40`.
+
+## Pastas Cloudinary (21/12/2026)
+- Uploads de fotos de produtos usam `asset_folder=jd-ferragens/produtos`, além do prefixo no public_id, para organização em pastas dinâmicas. `asset_folder` entra na assinatura do upload. Usar pastas distintas para documentos e comprovantes quando esses fluxos forem implementados; definir acesso protegido para arquivos privados.
+- Republicar `product-save` e, se ainda utilizada, `duplicate-with-photo`. Arquivos previamente enviados não são movidos automaticamente. A alteração não foi testada no Cloudinary remoto. Versão `1.0.41`.
