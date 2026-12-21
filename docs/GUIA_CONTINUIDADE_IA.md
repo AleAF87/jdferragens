@@ -308,3 +308,8 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 
 ## Descrição de origem na duplicação (18/12/2026)
 - Removido o campo Descrição original do modal de duplicação; o aplicativo não envia essa informação ao criar a cópia. O registro de origem é preservado. Versão `1.0.37`.
+
+## Foto ao duplicar produto (21/12/2026)
+- Modal permite escolher imagem JPEG/PNG/WebP ou capturar pela câmera, com prévia local e envio apenas no salvamento. Foto fica em `products.image_url/image_public_id`; listas usam RPC v3 com fallback anterior.
+- Aplicar `202612210001_product_photos.sql`, configurar segredos `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` nas Edge Functions e publicar `duplicate-with-photo` com verify_jwt desativado no gateway e validação do token e perfil dentro da função. Segredo jamais no frontend. Migração, deploy e fluxo Cloudinary não foram executados nem validados no ambiente remoto.
+- Upload antecede a inserção; tentativa de exclusão da imagem se o banco rejeitar. Em falha ambígua a imagem permanece para conferência e o usuário deve consultar a lista antes de repetir; serviços externos não compartilham transação. A foto da origem ainda não é copiada automaticamente ao duplicar. Versão `1.0.38`.

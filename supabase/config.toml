@@ -2,3 +2,6 @@
 # Public login and access-request flows. Gateway JWT verification must be
 # disabled so unauthenticated browser preflights reach the OPTIONS handler.
 verify_jwt = false
+
+[functions.duplicate-with-photo]
+verify_jwt = false
