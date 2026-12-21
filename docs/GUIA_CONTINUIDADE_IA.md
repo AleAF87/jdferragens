@@ -346,3 +346,6 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 ## Valor e foto no estoque (21/12/2026)
 - Coluna Valor exibe preço de venda unitário (`sale_price_cents`) formatado em reais, ordenável. Valores zerados podem representar preço ainda não informado, pois o banco usa zero como padrão. Foto principal abre em visualização ampliada; fechar no botão, fundo ou Esc.
 - Aplicar `202612210006_stock_sale_price.sql` no Supabase; enquanto RPC v4 estiver ausente, lista anterior mostra traço em Valor. SQL não aplicado nem validado no remoto. Versão `1.0.47`.
+
+## Coluna mínimo no estoque (21/12/2026)
+- Coluna Mínimo removida da tabela de estoque; a regra de estoque baixo continua usando o limite cadastrado. Versão `1.0.48`.
