@@ -339,3 +339,6 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 
 ## Largura das páginas internas (21/12/2026)
 - Dashboard e páginas internas usam toda a largura disponível no contêiner, com margens menores e responsivas. Ao recolher o menu, a área de conteúdo acompanha o espaço liberado; tabelas continuam com rolagem horizontal interna. Versão `1.0.45`.
+
+## Colunas de quantidades no estoque (21/12/2026)
+- Colunas Físico, Revendedores, Reservado, Total e Mínimo usam largura compacta padronizada; abreviações exibem nome completo em dica e acessibilidade. Versão `1.0.46`.
