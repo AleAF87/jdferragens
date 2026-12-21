@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.product-save]
 verify_jwt = false
+
+[functions.product-gallery-save]
+verify_jwt = false

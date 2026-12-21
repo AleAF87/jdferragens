@@ -325,3 +325,7 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 ## Pastas Cloudinary (21/12/2026)
 - Uploads de fotos de produtos usam `asset_folder=jd-ferragens/produtos`, além do prefixo no public_id, para organização em pastas dinâmicas. `asset_folder` entra na assinatura do upload. Usar pastas distintas para documentos e comprovantes quando esses fluxos forem implementados; definir acesso protegido para arquivos privados.
 - Republicar `product-save` e, se ainda utilizada, `duplicate-with-photo`. Arquivos previamente enviados não são movidos automaticamente. A alteração não foi testada no Cloudinary remoto. Versão `1.0.41`.
+
+## Galeria ordenada de produtos (21/12/2026)
+- Modal unificado usa `ProductGallery.jsx`: até 20 imagens, prévia local, foto principal, mover e remover; arquivos novos (10 MB cada e 40 MB por envio) são enviados somente ao salvar. Duplicar conserva ordem e principal mediante referências compartilhadas. Remoção de vínculo não apaga imagem Cloudinary para evitar excluir arquivo compartilhado.
+- Executar `202612210004_product_gallery.sql` após as migrações de foto/formulário e publicar `product-gallery-save`. SQL migra fotos principais existentes e aborta caso exista URL sem public ID. Salva produto e metadados da galeria numa transação; upload externo precede a transação e limpeza é tentativa, com resultado ambíguo exigindo conferência antes de repetir. Migração, Edge Function e Cloudinary não validados no remoto. Versão `1.0.42`.
