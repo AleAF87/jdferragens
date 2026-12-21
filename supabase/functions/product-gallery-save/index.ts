@@ -31,5 +31,23 @@ Deno.serve(async req=>{
   try{for(const image of images){if(image.source_id){gallery.push({source_id:image.source_id,is_primary:image.is_primary});continue}const file=form.get(image.file_key!) as File,timestamp=Math.floor(Date.now()/1000).toString(),publicId=`jd-ferragens/produtos/${crypto.randomUUID()}`;uploaded.push(publicId);const signature=await sha1(`asset_folder=jd-ferragens/produtos&public_id=${publicId}&timestamp=${timestamp}${secret}`),body=new FormData();body.set('file',file);body.set('api_key',key!);body.set('timestamp',timestamp);body.set('public_id',publicId);body.set('asset_folder','jd-ferragens/produtos');body.set('signature',signature);const result=await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloud!)}/image/upload`,{method:'POST',body});const json=await result.json();if(!result.ok||json.public_id!==publicId||typeof json.secure_url!=='string')throw Error('Falha ao enviar uma imagem.');gallery.push({image_url:json.secure_url,image_public_id:publicId,is_primary:image.is_primary})}}catch(err){console.error('Falha no envio das fotos:',err);await cleanup();return response({error:'Não foi possível enviar as fotos. Confira sua conexão.'},502)}
   const {data:created,error}=await admin.rpc('save_product_gallery_from_server',{p_mode:mode,p_id:sourceId||null,p_data:data,p_images:gallery});
   if(error){console.error('Falha ao salvar produto:',error);if(!error.code||error.code.startsWith('PGRST')||String(error.code).startsWith('5'))return response({error:'Não foi possível confirmar a gravação. Confira a lista antes de tentar novamente.'},502);await cleanup();return response({error:error.code==='23505'?'Já existe um produto com esse SKU.':error.message||'Não foi possível salvar o produto.'},400)}
-  return response({product:created?.[0]});
+  // O produto já foi salvo; falhas de limpeza permanecem na fila.
+  let cleanupWarning='';
+  for(let index=0;index<20;index++){
+    const {data:publicId,error:claimError}=await admin.rpc('claim_cloudinary_deletion');
+    if(claimError){console.error('Falha ao consultar fila de imagens:',claimError);cleanupWarning='Produto salvo, mas não foi possível verificar a exclusão de fotos no Cloudinary.';break}
+    if(!publicId)break;
+    let success=false,reason='Cloudinary não configurado.';
+    if(cloud&&key&&secret)try{
+      const time=Math.floor(Date.now()/1000).toString(),body=new FormData();
+      body.set('public_id',publicId);body.set('timestamp',time);body.set('api_key',key);body.set('invalidate','true');
+      body.set('signature',await sha1(`invalidate=true&public_id=${publicId}&timestamp=${time}${secret}`));
+      const result=await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloud)}/image/destroy`,{method:'POST',body,signal:AbortSignal.timeout(15000)});
+      const json=await result.json();success=result.ok&&['ok','not found'].includes(json.result);reason=success?'':`Cloudinary: ${json.error?.message||json.result||result.status}`;
+    }catch(err){reason=err instanceof Error?err.message:'Falha de conexão.'}
+    const {error:finishError}=await admin.rpc('finish_cloudinary_deletion',{p_public_id:publicId,p_success:success,p_error:reason||null});
+    if(finishError){console.error('Falha ao atualizar fila de imagens:',finishError);cleanupWarning='Produto salvo, mas a confirmação da exclusão da foto ficou pendente.';break}
+    if(!success){console.error('Exclusão de foto pendente:',publicId,reason);cleanupWarning='Produto salvo. A exclusão da foto no Cloudinary ficou pendente e será tentada novamente.';break}
+  }
+  return response({product:created?.[0],warning:cleanupWarning||undefined});
 });
