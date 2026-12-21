@@ -349,3 +349,7 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 
 ## Coluna mínimo no estoque (21/12/2026)
 - Coluna Mínimo removida da tabela de estoque; a regra de estoque baixo continua usando o limite cadastrado. Versão `1.0.48`.
+
+## Administração de revendedores (21/12/2026)
+- Nova página administrativa `/revendedores`: lista solicitações do tipo revendedor, pesquisa/filtro, detalhes, aprovação e recusa com motivo. A migração `202612210007_reseller_management.sql` usa RPCs autorizadas a perfis ativos nível 0/10; aprovação transacional cria perfil `customer` legado com nível 30, registra administrador e data e não sobrescreve perfil com outras permissões.
+- Menu de não administradores restringido ao Dashboard; rotas Cadastro e Estoque exigem administrador até existir portal específico. Aprovar habilita login, mas portal de revendedor, estoque, pedidos, comissões, financeiro e gestão de suspensão ainda não estão implementados. Aplicar migração manualmente no Supabase e verificar RLS/fluxo completo; não aplicado nem testado no remoto. Versão `1.0.49`.
