@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.duplicate-with-photo]
 verify_jwt = false
+
+[functions.product-save]
+verify_jwt = false
