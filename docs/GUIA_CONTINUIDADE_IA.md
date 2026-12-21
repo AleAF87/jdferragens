@@ -369,3 +369,6 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 ## Estoque inicial no cadastro (21/12/2026)
 - Cadastro e duplicação recebem quantidade inteira não negativa, inicialmente zero. A migração `202612210010_product_initial_stock.sql` grava o saldo e um registro do estoque inicial na mesma transação de criação, inclusive para produtos importados após sua aplicação. A edição mostra saldo atual e estoque inicial bloqueados, seguindo a referência Scaglioni; o ajuste posterior requer movimentação, que ainda não está implementada.
 - Produtos anteriores à migração exibem estoque inicial não registrado, pois o saldo atual não comprova seu valor original. O modal exige a nova função no banco antes de permitir salvar; executar a migração no Supabase antes do uso. A migração não foi aplicada ou testada no remoto. Versão `1.0.53`.
+
+## Tabela de cadastro (21/12/2026)
+- A tabela de cadastro exibe a coluna ordenável Estoque, com o saldo físico atual. O campo Localização foi removido do modal compartilhado; seu valor existente continua sendo preservado ao editar um produto. Versão `1.0.54`.
