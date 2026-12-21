@@ -356,3 +356,8 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 
 ## Identificação do menu (21/12/2026)
 - Revendedores usa ícone de loja. Itens do menu e Sair exibem o nome ao passar o mouse ou receber foco pelo teclado, inclusive no modo recolhido. Versão `1.0.50`.
+
+## PDV inicial (21/12/2026)
+- Adicionado menu PDV destacado e rota administrativa. Busca por código, SKU, código de barras e descrição; leitor de teclado com Enter, carrinho, cadastro rápido de clientes, Pix, dinheiro, cartão e fiado com cliente e vencimento. Cliente do PDV usa tabela própria inicial; integração ao cadastro geral permanece pendente.
+- `202612210008_pdv.sql` cria tabelas protegidas e funções transacionais de estoque/venda com idempotência, snapshots, validação de preço e margem, e histórico de baixa. Pagamentos são registros manuais, não processam cobrança; fiado é registrado como pendência sem rotina de recebimento. Estoque e preços precisam estar configurados.
+- Migração precisa ser aplicada manualmente e o fluxo testado no Supabase/maquininha antes de uso. Sem descontos, reservas, câmera, parcelas, emissão fiscal ou comprovante de pagamento nesta etapa. Versão `1.0.51`.
