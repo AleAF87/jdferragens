@@ -333,3 +333,6 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 ## Exclusão de fotos no Cloudinary (21/12/2026)
 - Ao salvar a galeria, fotos sem referências em produtos nem na galeria entram em fila privada; a Edge Function tenta removê-las no Cloudinary após a transação. Fotos compartilhadas ficam preservadas até a última referência ser removida. Bloqueios e status da fila impedem nova referência durante a exclusão.
 - Falhas são sinalizadas e permanecem pendentes; a tentativa ocorre novamente em salvamentos posteriores (não há tarefa agendada). Aplicar `202612210005_cloudinary_cleanup.sql` após a migração da galeria e republicar `product-gallery-save`. Não aplicado nem validado no remoto. Versão `1.0.43`.
+
+## Ações do catálogo e estoque (21/12/2026)
+- Removido o botão de visualização das tabelas Cadastro e Estoque; os demais botões permanecem. Versão `1.0.44`.
