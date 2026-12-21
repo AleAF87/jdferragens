@@ -365,3 +365,7 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 ## Reservas do PDV (21/12/2026)
 - A migração `202612210009_pdv_reservations.sql`, dependente da `202612210008_pdv.sql`, adiciona reservas por cliente, retomada, cancelamento e conclusão transacional. Uma reserva não baixa nem garante estoque; preço e disponibilidade são conferidos ao retomá-la e na venda. A conclusão bloqueia a reserva para evitar venda duplicada e o salvamento usa identificador de repetição.
 - As migrações não foram aplicadas ou testadas no banco remoto. Descontos, parcelas, câmera, recebimento de fiado, integração ao cadastro geral de clientes e emissão fiscal permanecem pendentes. Pagamentos registrados não são processados por maquininha. Versão `1.0.52`.
+
+## Estoque inicial no cadastro (21/12/2026)
+- Cadastro e duplicação recebem quantidade inteira não negativa, inicialmente zero. A migração `202612210010_product_initial_stock.sql` grava o saldo e um registro do estoque inicial na mesma transação de criação, inclusive para produtos importados após sua aplicação. A edição mostra saldo atual e estoque inicial bloqueados, seguindo a referência Scaglioni; o ajuste posterior requer movimentação, que ainda não está implementada.
+- Produtos anteriores à migração exibem estoque inicial não registrado, pois o saldo atual não comprova seu valor original. O modal exige a nova função no banco antes de permitir salvar; executar a migração no Supabase antes do uso. A migração não foi aplicada ou testada no remoto. Versão `1.0.53`.
