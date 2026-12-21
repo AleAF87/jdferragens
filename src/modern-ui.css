@@ -103,7 +103,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .header-user { color: #536a79; font-size: 12px; }
 .header-user .avatar { width: 34px; height: 34px; background: #e7f2f8; color: var(--jd-blue); border: 1px solid #d5e8f2; }
 
-.dashboard, .page { width: 100%; max-width: 1510px; padding: clamp(30px, 4vw, 58px) clamp(22px, 4.2vw, 64px); }
+.dashboard, .page { width: 100%; max-width: none; margin: 0; padding: clamp(28px, 2.5vw, 40px) clamp(18px, 1.8vw, 30px); }
 .dash-title { align-items: center; margin-bottom: 30px; }
 .dash-title h1, .page-title h1 { color: #132f45; font-size: clamp(28px, 2.3vw, 36px); line-height: 1.15; letter-spacing: -.045em; }
 .dash-title p:not(.eyebrow), .page-title p:not(.eyebrow) { color: #7b8e9b; font-size: 14px; line-height: 1.6; }

@@ -336,3 +336,6 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 
 ## Ações do catálogo e estoque (21/12/2026)
 - Removido o botão de visualização das tabelas Cadastro e Estoque; os demais botões permanecem. Versão `1.0.44`.
+
+## Largura das páginas internas (21/12/2026)
+- Dashboard e páginas internas usam toda a largura disponível no contêiner, com margens menores e responsivas. Ao recolher o menu, a área de conteúdo acompanha o espaço liberado; tabelas continuam com rolagem horizontal interna. Versão `1.0.45`.
