@@ -317,3 +317,7 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 ## Formulário único de produtos (21/12/2026)
 - `ProductModal.jsx` reúne criação, edição e duplicação com os mesmos campos. Novo produto está habilitado; SKU inicia vazio na criação e duplicação, código só é gerado no INSERT, saldo inicial zero. A edição preserva estoque; duplicação preserva a referência da foto original até ser alterada.
 - Aplicar `202612210002_unified_product_form.sql` após `202612210001_product_photos.sql` e publicar a Edge Function `product-save`; depende de configuração Cloudinary para envio de imagem. A foto removida ou substituída deixa de ser referenciada, sem apagar o arquivo compartilhado do Cloudinary. Deploy e migração ainda não validados no projeto remoto. Versão `1.0.39`.
+
+## SKU automático (21/12/2026)
+- Regra inspirada no Scaglioni: duas letras da categoria, duas da subcategoria, iniciais das palavras da descrição, sequência de 01 a 99. Nomes normalizados sem acentos. SKU gerado no banco no INSERT ou quando o SKU estiver vazio em uma atualização; valores existentes são preservados. O contador por prefixo usa bloqueio transacional e verifica SKUs existentes, inclusive arquivadas.
+- Aplicar `202612210003_product_sku_generator.sql` após as migrações de produto; ela preenche SKUs vazios de produtos com classificação completa e mantém incompletos para revisão. Limite de 99 por prefixo igual à referência; se excedido a operação falha. Migração não executada nem testada no banco remoto. Versão `1.0.40`.
