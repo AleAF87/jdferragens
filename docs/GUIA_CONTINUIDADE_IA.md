@@ -378,3 +378,4 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 - Essa liberação temporária não cria histórico de movimentação. Usar até que o fluxo auditável de entradas, saídas e ajustes seja implementado.
 - Versão `1.0.55`. Build e publicação pendentes.
 - 22/12/2026: corrigido o fluxo do modal de edição para validar saldo inteiro e aguardar a atualização da listagem antes de fechar; falhas de recarga permanecem visíveis no modal. A migração `202612220001_edit_current_stock.sql` atualiza o saldo no servidor. Ainda é necessário aplicar a migração e implantar `product-gallery-save` no Supabase; o comportamento remoto não foi validado. Versão `1.0.56`.
+- 22/12/2026: adicionados logs temporários no modal (`[produto:estoque]`) para distinguir valor digitado, payload antes do envio, resposta do gateway e falha. O log não inclui nome, CPF, e-mail ou credenciais. Versão `1.0.57`; build pendente.
