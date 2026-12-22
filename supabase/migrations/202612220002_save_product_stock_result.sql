@@ -1,5 +1,7 @@
 begin;
-create or replace function public.save_jd_product_from_server(p_mode text,p_id uuid,p_data jsonb,p_image_action text,p_image_url text,p_image_public_id text) returns table(id uuid,internal_code text,stock_quantity numeric)
+drop function if exists public.save_product_gallery_from_server(text,uuid,jsonb,jsonb);
+drop function if exists public.save_jd_product_from_server(text,uuid,jsonb,text,text,text);
+create function public.save_jd_product_from_server(p_mode text,p_id uuid,p_data jsonb,p_image_action text,p_image_url text,p_image_public_id text) returns table(id uuid,internal_code text,stock_quantity numeric)
 language plpgsql security definer set search_path='' as $$
 declare v_source public.products%rowtype; v_id uuid; v_code text; v_stock numeric; v_category_id uuid; v_subcategory_id uuid; v_category text; v_subcategory text; v_description text; v_unit text; v_force text; v_measure text; v_color text; v_finish text; v_sku text; v_image_url text; v_image_id text; v_initial_stock numeric;
 begin
@@ -39,7 +41,7 @@ revoke all on function public.save_jd_product_from_server(text,uuid,jsonb,text,t
 grant execute on function public.save_jd_product_from_server(text,uuid,jsonb,text,text,text) to service_role;
 commit;
 
-create or replace function public.save_product_gallery_from_server(p_mode text,p_id uuid,p_data jsonb,p_images jsonb) returns table(id uuid,internal_code text,stock_quantity numeric)
+create function public.save_product_gallery_from_server(p_mode text,p_id uuid,p_data jsonb,p_images jsonb) returns table(id uuid,internal_code text,stock_quantity numeric)
 language plpgsql security definer set search_path='' as $$
 declare v_item jsonb; v_gallery jsonb:='[]'::jsonb; v_source public.product_gallery_images%rowtype; v_primary_count integer:=0; v_order integer:=0; v_url text; v_public_id text; v_primary_url text; v_primary_id text; v_product_id uuid; v_code text; v_stock numeric;
 begin
