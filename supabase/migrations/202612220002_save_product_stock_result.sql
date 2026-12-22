@@ -1,32 +1,4 @@
 begin;
--- Valores históricos desconhecidos não são preenchidos com o saldo atual.
-create table public.product_initial_stocks (
-  product_id uuid primary key references public.products(id) on delete restrict,
-  quantity numeric not null check (quantity >= 0),
-  recorded_at timestamptz not null default now()
-);
-alter table public.product_initial_stocks enable row level security;
-revoke all on public.product_initial_stocks from public,anon,authenticated;
-
-create function public.record_product_initial_stock() returns trigger
-language plpgsql security definer set search_path='' as $$
-begin
-  insert into public.product_initial_stocks(product_id,quantity) values(new.id,coalesce(new.stock_quantity,0));
-  return new;
-end $$;
-revoke all on function public.record_product_initial_stock() from public,anon,authenticated;
-create trigger product_record_initial_stock after insert on public.products
-for each row execute function public.record_product_initial_stock();
-
-create function public.get_product_stock_details(p_id uuid) returns table(current_stock numeric,initial_stock numeric)
-language plpgsql security definer set search_path='' as $$
-begin
-  if auth.uid() is null or not public.can_manage_product_taxonomy() then raise exception 'Acesso restrito a administradores ativos.'; end if;
-  return query select p.stock_quantity,i.quantity from public.products p left join public.product_initial_stocks i on i.product_id=p.id where p.id=p_id;
-end $$;
-revoke all on function public.get_product_stock_details(uuid) from public,anon;
-grant execute on function public.get_product_stock_details(uuid) to authenticated;
-
 create or replace function public.save_jd_product_from_server(p_mode text,p_id uuid,p_data jsonb,p_image_action text,p_image_url text,p_image_public_id text) returns table(id uuid,internal_code text,stock_quantity numeric)
 language plpgsql security definer set search_path='' as $$
 declare v_source public.products%rowtype; v_id uuid; v_code text; v_stock numeric; v_category_id uuid; v_subcategory_id uuid; v_category text; v_subcategory text; v_description text; v_unit text; v_force text; v_measure text; v_color text; v_finish text; v_sku text; v_image_url text; v_image_id text; v_initial_stock numeric;
