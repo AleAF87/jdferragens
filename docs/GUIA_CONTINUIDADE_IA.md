@@ -372,3 +372,8 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 
 ## Tabela de cadastro (21/12/2026)
 - A tabela de cadastro exibe a coluna ordenável Estoque, com o saldo físico atual. O campo Localização foi removido do modal compartilhado; seu valor existente continua sendo preservado ao editar um produto. Versão `1.0.54`.
+
+## Edição temporária do saldo de estoque (22/12/2026)
+- O modal de edição permite alterar diretamente a quantidade atual em estoque; o valor é enviado no formulário e salvo junto aos demais dados do produto. O estoque inicial permanece bloqueado e inalterado.
+- Essa liberação temporária não cria histórico de movimentação. Usar até que o fluxo auditável de entradas, saídas e ajustes seja implementado.
+- Versão `1.0.55`. Build e publicação pendentes.
