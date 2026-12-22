@@ -377,3 +377,4 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 - O modal de edição permite alterar diretamente a quantidade atual em estoque; o valor é enviado no formulário e salvo junto aos demais dados do produto. O estoque inicial permanece bloqueado e inalterado.
 - Essa liberação temporária não cria histórico de movimentação. Usar até que o fluxo auditável de entradas, saídas e ajustes seja implementado.
 - Versão `1.0.55`. Build e publicação pendentes.
+- 22/12/2026: corrigido o fluxo do modal de edição para validar saldo inteiro e aguardar a atualização da listagem antes de fechar; falhas de recarga permanecem visíveis no modal. A migração `202612220001_edit_current_stock.sql` atualiza o saldo no servidor. Ainda é necessário aplicar a migração e implantar `product-gallery-save` no Supabase; o comportamento remoto não foi validado. Versão `1.0.56`.
