@@ -386,3 +386,30 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 - 22/12/2026: correção de interface após revisão do usuário: `Quantidade em estoque` (saldo físico atual) permanece editável; `Estoque inicial` continua bloqueado. O desbloqueio refere-se apenas à autorização para exceder o estoque inicial e exige justificativa, validada no servidor e registrada na auditoria. Versão `1.0.62`; build passou.
 - 22/12/2026: esclarecida semântica: quantidade editada é sempre o saldo físico atual e pode ficar abaixo/acima do inicial por consumo, achados, compras ou correções. Estoque inicial permanece somente leitura. Desbloqueio e justificativa são exigidos apenas quando o saldo novo excede o inicial; alterações permanecem auditadas. Versão `1.0.63`.
 - 22/12/2026: rótulo do campo bloqueado alterado para `Total acumulado`, representando o total histórico de peças; campo `Quantidade em estoque` permanece como saldo físico atual. Versão `1.0.64`.
+
+## Continuidade de edição de estoque — estado em 22/12/2026
+
+### Decisão funcional confirmada pelo usuário
+- `Quantidade em estoque` representa o saldo físico atual, isto é, quantas peças existem hoje. Pode subir ou descer conforme compras, consumo, perdas, peças encontradas e correções.
+- `Total acumulado` representa o total de peças que a empresa já teve/tem ao longo do tempo. Exemplo aprovado: inicial 15; encontrar 5 peças eleva o acumulado para 20; receber 25 peças eleva o acumulado para 45. O usuário esclareceu que esse campo também deve ser editável.
+- O usuário pediu que alterações relevantes registrem CPF do operador, data/hora e valores alterados para auditoria.
+
+### O que foi feito e publicado hoje
+- `3c83e26`: manteve o saldo físico editável no modal.
+- `b7d554c`: documentou a semântica do saldo físico e do acumulado.
+- `9978aea`: renomeou o rótulo do antigo estoque inicial para `Total acumulado`.
+- Commits anteriores de hoje prepararam migrações para salvar/retornar saldo físico, auditoria de saldo e desbloqueio com justificativa. Build local passou em `1.0.61`/`1.0.62`/`1.0.63`/`1.0.64`, conforme a etapa. Isso não comprova que SQL ou Edge Function tenham sido aplicados no Supabase.
+
+### Estado incompleto no workspace ao encerrar esta etapa
+- Após o usuário apontar que `Total acumulado` continuava bloqueado, começou-se uma alteração local para torná-lo editável e adicioná-lo ao payload. O frontend ainda não foi validado; há alterações locais em `src/ProductModal.jsx` e `supabase/migrations/202612220003_stock_audit_override.sql` que não foram commitadas nem publicadas.
+- A alteração local da migração de auditoria está incompleta e pode conter trechos de newline literal. Não executar nem publicar sem revisão. O campo acumulado ainda não tem fluxo de gravação confiável e auditoria validada.
+- A versão do `package.json` segue `1.0.64`; o trabalho incompleto local não foi versionado.
+
+### Próximos passos obrigatórios
+1. Preservar e inspecionar as alterações locais antes de editar; corrigir o campo `Total acumulado` para ser editável e carregar/gravar seu valor corretamente em `product_initial_stocks.quantity`.
+2. Ampliar a auditoria para guardar, em eventos separados ou campos distintos, saldo físico anterior/novo e total acumulado anterior/novo; operador, CPF resolvido no servidor por `auth.uid()`, timestamp do banco e justificativa quando aplicável. A tabela de auditoria deve permanecer inacessível diretamente a `anon`/`authenticated`.
+3. Definir regra segura para edição do acumulado. O campo deve poder ser corrigido/aumentado conforme decisão do usuário; alterações precisam ser auditadas. Não inferir nem substituir o saldo físico automaticamente ao editar o acumulado.
+4. Verificar que a regra de desbloqueio e justificativa incide sobre a mudança que ultrapassa a referência acumulada, sem desabilitar o campo físico atual por engano.
+5. Revisar e testar em conjunto `202612220002_save_product_stock_result.sql`, `202612220003_stock_audit_override.sql` e `supabase/functions/product-gallery-save/index.ts`, inclusive passagem do JWT para obter CPF associado ao Auth user. Não reaplicar `202612220001` integralmente: versões históricas criavam tabela/gatilho já existentes.
+6. Incrementar a versão somente no próximo conjunto de alterações de código, mantendo package e lock consistentes; atualizar este guia.
+7. Rodar build e `git diff --check`; fazer commit/push somente dos arquivos concluídos. Depois, informar ao usuário os SQL e deploys necessários. SQL, Edge Function e comportamento remoto não estão confirmados como aplicados.
