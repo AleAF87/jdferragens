@@ -428,3 +428,7 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 
 ## Solicitação de orçamentos e reserva real (23/12/2026)
 - Requisitos e necessidades de integração registrados em `docs/ORCAMENTOS_E_RESERVAS.md`. A reserva pendente existente no PDV não bloqueia estoque; antes de oferecer reserva de orçamento como funcional, é obrigatório integrar a regra ao banco, ao PDV e aos demais caminhos de redução do saldo. Implementação, testes e aplicação no Supabase permanecem pendentes.
+
+## Prazo de reserva e separação (23/12/2026)
+- Decisão do usuário: reserva permanece até cancelamento explícito por administrador; o prazo contado da data do orçamento serve apenas para alertas e contador colorido. Pedido aprovado segue para fila de separação em cards, com atribuição exclusiva de operador e ação de marcar pronto. Esses fluxos ainda não estão implementados.
+- Implementada a página administrativa Configurações para informar o prazo de alerta em dias, sem prazo padrão presumido. Aplicar `202612230001_reservation_settings.sql` no Supabase para habilitar a gravação; migração não aplicada nem testada no remoto. O contador e a integração com orçamentos dependem de implementação futura. Versão `1.0.65`.
