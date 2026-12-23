@@ -34,4 +34,11 @@
 - Validade do orçamento, revisão após envio, política para pagamento/etapas e quem pode alterá-las.
 - Canal de envio do link: disponibilizar copiar/compartilhar sem disparar mensagens automaticamente.
 
-Este documento descreve trabalho ainda não implementado; não indica que as reservas do sistema estão operacionais.
+## Primeira implementação (23/12/2026)
+
+- `202612230002_quotes.sql` cria orçamentos, reservas, aprovação pública e separação; uma proteção no banco impede que o saldo físico seja reduzido abaixo do total reservado. O PDV passa a consultar o disponível. Produtos são bloqueados em ordem ao criar ou alterar reservas, e os saldos não são baixados pela reserva.
+- Telas administrativas `/orcamentos` e `/separacao`; a rota pública `/orcamento/:token` não exige login. Alterar um orçamento pendente troca o link; arquivar impede o uso do link. Apenas orçamentos pendentes são editáveis. A resposta aprovada não pode ser refeita; falta de estoque impede aprovação.
+- Pagamento, envio/retirada e recebimento são marcados manualmente por administrador. Separação pode ser assumida por um administrador; somente o mesmo usuário pode marcá-la pronta. Cancelar reserva é uma ação explícita e não altera o estoque físico. O processo ainda não registra venda, pagamento financeiro, saída física ou documento fiscal.
+- O prazo das configurações é aplicado aos orçamentos existentes com base na data de criação. O contador é verde com mais de 48 horas, amarelo nas últimas 48 horas e vermelho após o vencimento; não cancela reservas.
+- As permissões de administração atuais do ERP limitam a separação a níveis 0 e 10. O link só é acessível pelo cliente quando o site estiver publicado em endereço que ele possa acessar; não é enviado automaticamente.
+- `npm run test:quotes` testa transações e permissões com PostgreSQL local PGlite; concorrência real entre sessões, navegação e implantação no Supabase ainda precisam de validação. Aplicar as migrações em banco de testes antes do uso operacional, observando a configuração anterior de prazo e as pendências das migrações de estoque.
