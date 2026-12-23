@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {exactCode,matchesCustomer,matchesProduct} from '../src/quoteSearch.js';
+const product={code:'10001',sku:'DÇ-45',barcode:'00007890001',name:'Dobradiça curva'};
+assert(exactCode('7890001',product));
+assert(exactCode('dc 45',product));
+assert(!exactCode('100',product));
+assert(matchesProduct('dobradica',product));
+assert(matchesProduct('7890001',product));
+const customer={name:'João da Silva',cpf:'12345678901',cnpj:'12345678000190'};
+assert(matchesCustomer('joao',customer));
+assert(matchesCustomer('123.456.789-01',customer));
+assert(matchesCustomer('12.345.678/0001-90',customer));
+assert(!matchesCustomer('987',customer));
+console.log('OK: busca de produtos e clientes');

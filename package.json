@@ -1,13 +1,14 @@
 {
   "name": "jdferragens",
   "private": true,
-  "version": "1.0.67",
+  "version": "1.0.68",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 8080",
     "build": "vite build",
     "preview": "vite preview",
-    "test:quotes": "node tests/quotes-database.mjs"
+    "test:quotes": "node tests/quotes-database.mjs",
+    "test:quote-search": "node tests/quote-search.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.0",

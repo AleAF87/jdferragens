@@ -441,3 +441,8 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 ## Verificação do orçamento no Supabase (23/12/2026)
 - O usuário informou ter concluído o passo de aplicação. A função pública remota `jd_quote_public` respondeu HTTP 200 com resultado nulo para um identificador inexistente; consultas anônimas à lista e à tabela de orçamentos retornaram HTTP 401. Isso confirma somente esses pontos, não o fluxo autenticado completo, a concorrência ou o comportamento visual.
 - O link de acompanhamento pode ser copiado também após aprovação ou recusa, e a página pública exibe observações já enviadas. Não foram alteradas funções do banco nesta etapa. Versão `1.0.67`.
+
+## Busca de produtos e clientes no orçamento (23/12/2026)
+- Modal compartilhado busca produtos por nome, código, SKU e código de barras; Enter adiciona correspondência exata única ou único resultado, limpa e mantém foco no campo. Leituras repetidas incrementam quantidade; códigos ambíguos exigem seleção. Fotos principais aparecem centralizadas em quadros quadrados, sem corte. O leitor deve funcionar como teclado com sufixo Enter.
+- Cliente é selecionado por nome, CPF ou CNPJ e exibe nome, documentos e telefone. Cadastro rápido usa `jd_pdv_customers`, agora com CNPJ; não está integrado à tabela geral `clients`, cujo esquema não foi confirmado. CPF/CNPJ são conferidos por tamanho e duplicidade, sem validação dos dígitos verificadores. Orçamentos antigos sem vínculo exigem selecionar um cliente ao editar.
+- Aplicar `202612230003_quote_search.sql` após `202612230002_quotes.sql`; não aplicado nem testado no remoto. `npm run test:quote-search`, `npm run test:quotes` e build passaram; não foram testados leitor físico nem navegador. Versão `1.0.68`.
