@@ -425,3 +425,6 @@ Nunca solicite ou imprima segredos em chat, logs ou commits. Chaves públicas s�
 ## Carga manual de teste (23/12/2026)
 - Preparado `supabase/manual/PREENCHER_DADOS_TESTE_20261223.sql` para atribuir a todos os produtos saldo físico aleatório inteiro de 0 a 20 e preço aleatório de R$ 9,89 a R$ 150,00. A carga registra valores anteriores e novos em tabela privada de backup e falha se executada novamente; não altera total acumulado. Não há confirmação de execução no banco remoto.
 - A operação é destinada a testes e atualiza diretamente os produtos, sem passar pelo fluxo de auditoria em desenvolvimento. O backup específico não substitui o histórico de auditoria da aplicação. Valores aleatórios podem não respeitar a margem mínima definida para cada produto.
+
+## Solicitação de orçamentos e reserva real (23/12/2026)
+- Requisitos e necessidades de integração registrados em `docs/ORCAMENTOS_E_RESERVAS.md`. A reserva pendente existente no PDV não bloqueia estoque; antes de oferecer reserva de orçamento como funcional, é obrigatório integrar a regra ao banco, ao PDV e aos demais caminhos de redução do saldo. Implementação, testes e aplicação no Supabase permanecem pendentes.
